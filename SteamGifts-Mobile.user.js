@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.10
+// @version      1.3.11
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -790,6 +790,16 @@ html.sgm-mobile.sgm-esgst .sgm-esgst-settings-split .esgst-settings-menu-feature
 html.sgm-mobile.sgm-esgst .sgm-esgst-settings-split .esgst-settings-menu-feature a{color:var(--sgm-link)!important}
 html.sgm-mobile.sgm-esgst .sgm-esgst-settings-split .esgst-settings-menu-feature .form__row__description{color:var(--sgm-muted)!important}
 
+
+/* 1.3.11: controls in normal document flow, outside the native ad sidebar. */
+html.sgm-mobile .sgm-page-layout > .sgm-sidebar-controls{display:flex!important;flex-direction:column!important;gap:4px!important;flex:0 0 auto!important;position:static!important;inset:auto!important;float:none!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important}
+html.sgm-mobile .sgm-sidebar-controls.sgm-sidebar-collapsed .sgm-sidebar-section{display:none!important}
+html.sgm-mobile .sgm-sidebar-controls :is(.sidebar__heading,.sidebar__navigation){position:static!important;float:none!important;width:100%!important;height:auto!important;margin:0!important;box-sizing:border-box!important}
+html.sgm-mobile .sgm-sidebar-controls :is(.sidebar__navigation__item__link,.sidebar__navigation__item__name,.sidebar__navigation__item__value,.sidebar__heading){font-size:16px!important;line-height:1.4!important}
+html.sgm-mobile .sgm-setting .sgm-addon-link{flex:1 1 100%;color:var(--sgm-link)!important;font-size:13px;font-weight:600;line-height:1.5;text-decoration:underline;overflow-wrap:anywhere}
+html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres{background:var(--sgm-panel)!important;color:var(--sgm-link)!important;border-color:var(--sgm-border)!important;text-shadow:none!important;box-shadow:none!important}
+html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span){background-color:transparent!important;color:var(--sgm-link)!important;text-shadow:none!important}
+
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -886,11 +896,13 @@ html.sgm-mobile.sgm-esgst .sgm-esgst-settings-split .esgst-settings-menu-feature
         plus.onclick=()=>{options[key]++;refresh();save();};minus.onclick=()=>{options[key]--;refresh();save();};
         refresh();controls.append(plus,value,minus);row.append(l,controls);
       }
-      if(help)row.append(el('small','',help));dialog.append(row);
+      if(help)row.append(el('small','',help));dialog.append(row);return row;
     }
     const themeRow=el('div','sgm-setting'),themeLabel=el('label','','Theme');themeLabel.htmlFor='sgm-theme-select';const select=el('select');select.id='sgm-theme-select';for(const v of ['black','light']){const o=el('option','',v==='black'?'Black':'Light');o.value=v;select.append(o);}select.value=options.theme;select.onchange=()=>{options.theme=select.value;save();};themeRow.append(themeLabel,select);dialog.append(themeRow);
     setting('esgst','ESGST layout compatibility','Adapt ESGST controls and popups. Does not enable/disable ESGST itself.');
-    setting('epic','EPIC / GOG add-on button','Show an existing matching floating add-on button; does not install or run the add-on.');
+    const epicRow=setting('epic','Show EPIC / GOG add-on','Shows the floating button if the separate add-on is installed. Does not install or disable the add-on itself.');
+    const epicLink=el('a','sgm-addon-link','Get the EPIC / GOG add-on on GitHub');
+    epicLink.href='https://github.com/enigma9q/SteamGifts---Epic-and-GoG-ownership';epicLink.target='_blank';epicLink.rel='noopener noreferrer';epicRow.append(epicLink);
     setting('endingSoon','Show ending-soon giveaway','Display the highlighted giveaway at the top of the homepage.');
     setting('inlineMedia','Expandable inline images','Tap post images to open the mobile viewer.');
     function preview(kind,title){
@@ -940,26 +952,66 @@ html.sgm-mobile.sgm-esgst .sgm-esgst-settings-split .esgst-settings-menu-feature
       }
     }
   }
+  const sidebarControls=new WeakMap();
   function sidebar(){
     const s=qs('.sidebar');if(!s)return;
     const parent=s.parentElement;
-    if(parent){
-      parent.classList.add('sgm-page-layout');
-      for(const n of parent.children)if(n!==s&&!n.matches(adSelector)&&(n.querySelector('.page__heading,.table,.giveaway__row-outer-wrap,.comment,.form__row')||n.matches('.page__content,.table')))n.classList.add('sgm-page-content');
+    if(!parent)return;
+    parent.classList.add('sgm-page-layout');
+    let controls=sidebarControls.get(s);
+    if(!controls?.isConnected)controls=null;
+    for(const n of parent.children)if(n!==s&&n!==controls&&!n.matches(adSelector)&&(n.querySelector('.page__heading,.table,.giveaway__row-outer-wrap,.comment,.form__row')||n.matches('.page__content,.table')))n.classList.add('sgm-page-content');
+    const navigation='.sidebar__heading,.sidebar__navigation,.sidebar__navigation__item';
+    const groups=[...qa(navigation,s),...(controls?qa(navigation,controls):[])].filter(n=>!isAd(n));
+    const search=qs('.sidebar__search-container',s)||controls?.querySelector('.sidebar__search-container');
+    if(!groups.length&&!search)return;
+    if(!controls){
+      controls=el('div','sgm-sidebar-controls sgm-generated');
+      s.before(controls);sidebarControls.set(s,controls);
     }
-    const groups=qa('.sidebar__heading,.sidebar__navigation,.sidebar__navigation__item',s).filter(n=>!isAd(n));
-    if(!groups.length)return;
-    let b=qs('#sgm-browse',s);
-    if(!b){
+    let b=qs('#sgm-browse',controls)||qs('#sgm-browse',s);
+    if(groups.length&&!b){
       b=button('Show sidebar navigation','', 'sgm-btn sgm-ui');b.id='sgm-browse';
-      const selected=qs('.sidebar__navigation__item.is-selected .sidebar__navigation__item__name',s)?.textContent.trim();
+      const selected=qs('.sidebar__navigation__item.is-selected .sidebar__navigation__item__name',s)?.textContent.trim()||qs('.sidebar__navigation__item.is-selected .sidebar__navigation__item__name',controls)?.textContent.trim();
       const label=el('span','',(location.pathname.startsWith('/discussion')?'Category':'Browse')+': '+(selected||'All'));const chevron=el('span','','▾');b.append(label,chevron);
       s.classList.add('sgm-sidebar-collapsed');b.setAttribute('aria-expanded','false');
-      b.onclick=()=>{const closed=s.classList.toggle('sgm-sidebar-collapsed');b.setAttribute('aria-expanded',String(!closed));chevron.textContent=closed?'▾':'▴';syncSections(s);};
-      let first=groups[0];while(first.parentElement&&first.parentElement!==s)first=first.parentElement;
+      b.onclick=()=>{
+        const closed=s.classList.toggle('sgm-sidebar-collapsed');
+        const panel=sidebarControls.get(s);panel?.classList.toggle('sgm-sidebar-collapsed',closed);
+        b.setAttribute('aria-expanded',String(!closed));chevron.textContent=closed?'▾':'▴';syncSections(s);if(panel?.isConnected)syncSections(panel);
+      };
+      let first=groups[0];while(first.parentElement&&first.parentElement!==s&&first.parentElement!==controls)first=first.parentElement;
       first.before(b);
     }
-    syncSections(s);
+    // Move only recognized controls; leave ad nodes, their wrappers and iframes in place.
+    // Move the entire search/entry form when safe so form submission and bindings survive.
+    const action='.sidebar__action-button,.sidebar__entry-insert,.sidebar__entry-delete,.sidebar__entry-loading,.sidebar__entry-error';
+    const movable='#sgm-browse,.sidebar__search-container,.sidebar__heading,.sidebar__navigation,.sidebar__subscribed,.sidebar__unsubscribed,'+action;
+    const candidates=new Set();
+    for(const n of qa(movable,s)){
+      if(isAd(n))continue;
+      const form=n.closest('form');
+      if(form&&s.contains(form)){
+        if(!isAd(form))candidates.add(form);
+        continue;
+      }
+      candidates.add(n);
+    }
+    const ordered=[...candidates].filter(n=>![...candidates].some(p=>p!==n&&p.contains(n))).sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+    // Append only newly found controls. The original ad sidebar is not moved.
+    for(const n of ordered)move(n,controls);
+    if(b&&search&&controls.contains(search)&&controls.contains(b)){
+      let searchBlock=search;
+      while(searchBlock.parentElement!==controls&&searchBlock.parentElement)searchBlock=searchBlock.parentElement;
+      if(searchBlock!==b&&(b.compareDocumentPosition(searchBlock)&Node.DOCUMENT_POSITION_FOLLOWING))controls.insertBefore(b,searchBlock.nextSibling);
+    }
+    if(b){
+      const collapsed=s.classList.contains('sgm-sidebar-collapsed');
+      b.setAttribute('aria-expanded',String(!collapsed));
+      if(b.lastElementChild)b.lastElementChild.textContent=collapsed?'▾':'▴';
+    }
+    controls.classList.toggle('sgm-sidebar-collapsed',s.classList.contains('sgm-sidebar-collapsed'));
+    syncSections(s);syncSections(controls);
   }
   // Label existing cells using their original headers; never reorder or replace
   // the nodes, because SteamGifts and ESGST both use their sibling order.
@@ -1441,7 +1493,7 @@ html.sgm-mobile.sgm-esgst .sgm-esgst-settings-split .esgst-settings-menu-feature
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.10]',error);
+    console.error('[SteamGifts Mobile 1.3.11]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
