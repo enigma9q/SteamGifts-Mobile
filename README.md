@@ -2,7 +2,7 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Current version: 1.3.10**
+**Current version: 1.3.11**
 
 ## Features
 
@@ -13,7 +13,9 @@ A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) e
 - Improved Deals, Discussions and Messages layouts.
 - Adjustable text and icon sizes, including giveaway descriptions, with live previews, plus/minus controls and reset to defaults.
 - Responsive image viewer with zoom and navigation; improved native media viewers and tooltips.
-- Optional layout compatibility for ESGST and the separate Epic/GOG ownership checker.
+- Optional layout compatibility for ESGST and the separate [Epic/GOG ownership checker](https://github.com/enigma9q/SteamGifts---Epic-and-GoG-ownership).
+- Search and browse controls in separate, non-scrolling sections above the native ad sidebar.
+- Readable ESGST genre/category strip in black theme.
 - ESGST settings: compact two-column action buttons, full-width feature list, and a separate feature detail view with a back button.
 
 ## Installation
