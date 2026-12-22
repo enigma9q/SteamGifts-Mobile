@@ -1,2 +1,38 @@
-# SteamGifts-Mobile
-Customizable mobile layout and themes for SteamGifts.
+# SteamGifts Mobile Layout
+
+A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
+
+**Current version: 1.3.9**
+
+## Features
+
+- Manually switch between the original and mobile layouts using the screen or phone icon.
+- Light and black themes, a compact header, and a slide-out navigation menu.
+- Responsive giveaway cards, detail pages, and Won, Created and Entered pages.
+- Larger touch targets, aligned giveaway restriction icons and native entry/leave actions.
+- Improved Deals, Discussions and Messages layouts.
+- Adjustable text and icon sizes, including giveaway descriptions, with live previews, plus/minus controls and reset to defaults.
+- Responsive image viewer with zoom and navigation; improved native media viewers and tooltips.
+- Optional layout compatibility for ESGST and the separate Epic/GOG ownership checker.
+
+## Installation
+
+1. Install a compatible userscript manager, such as Tampermonkey or Violentmonkey, in your browser.
+2. Open the [userscript installation link](https://raw.githubusercontent.com/enigma9q/SteamGifts-Mobile/main/SteamGifts-Mobile.user.js).
+3. Confirm installation in your userscript manager.
+4. Visit SteamGifts. Open the gear icon to customize the layout.
+
+If the mobile layout is disabled, use the floating phone button in the top-left corner to enable it again.
+
+## Compatibility and support
+
+The script modifies the SteamGifts page layout and stores preferences locally in your browser. It does not automatically enter giveaways. ESGST and the Epic/GOG ownership checker are separate projects and are not bundled with this script. Compatibility with every combination of add-on settings and browser versions has not been verified.
+
+Report bugs or suggestions through the repository's Issues tab. Please include your browser, userscript manager, script version, affected page, and relevant add-on settings. Remove any Steam keys or private account details from screenshots.
+
+## Developers
+
+- **Theodoros OhYeah ([@enigma9q](https://github.com/enigma9q))** — project owner and developer
+- **ChatGPT (OpenAI)** — co-developer, AI-assisted implementation
+
+This is an unofficial community userscript and is not affiliated with SteamGifts or Valve.
