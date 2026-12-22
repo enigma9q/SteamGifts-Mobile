@@ -2,7 +2,7 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Current version: 1.3.12**
+**Current version: 1.3.13**
 
 ## Features
 
