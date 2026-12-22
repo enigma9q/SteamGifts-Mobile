@@ -33,6 +33,14 @@ The script modifies the SteamGifts page layout and stores preferences locally in
 
 Report bugs or suggestions through the repository's Issues tab. Please include your browser, userscript manager, script version, affected page, and relevant add-on settings. Remove any Steam keys or private account details from screenshots.
 
+Normal view
+<img width="2658" height="777" alt="normal" src="https://github.com/user-attachments/assets/e4198fe7-cebd-4f9d-aaa0-35e71be32a28" />
+
+With ESGST and theme
+<img width="2658" height="768" alt="withESGST" src="https://github.com/user-attachments/assets/f06ac9e3-406a-4dc7-a2c4-d7a16830abe5" />
+
+
+
 ## Developers
 
 - **Theodoros OhYeah ([@enigma9q](https://github.com/enigma9q))** — project owner and developer
