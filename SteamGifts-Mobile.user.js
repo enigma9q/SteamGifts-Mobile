@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.11
+// @version      1.3.12
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -197,7 +197,8 @@ html.sgm-mobile.sgm-black{--sgm-bg:#080808;--sgm-card:#151515;--sgm-border:#333;
 .sgm-mobile .lightbox-thumbnails{display:flex!important;min-width:max-content;max-width:none}
 .sgm-mobile.sgm-esgst .esgst-popup,.sgm-mobile.sgm-esgst .esgst-popup-container,.sgm-mobile.sgm-esgst .esgst-popout,.sgm-mobile.sgm-esgst .esgst-modal{max-width:calc(100vw - 12px)!important;max-height:90dvh!important;box-sizing:border-box;overflow:auto!important;overflow-wrap:anywhere}
 .sgm-mobile.sgm-esgst .esgst-popup img,.sgm-mobile.sgm-esgst .esgst-popup video,.sgm-mobile.sgm-esgst .esgst-popup iframe:not([src*="doubleclick"]):not([src*="googlesyndication"]){max-width:100%!important}
-.sgm-mobile.sgm-epic-off .sgm-epic-widget{display:none!important}
+/* Exact launcher ID from the ownership checker, including late insertion. */
+html.sgm-epic-off #steamgifts-ownership-launcher{display:none!important}
 .sgm-mobile .footer_inner_wrap,.sgm-mobile .footer_columns{display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;box-sizing:border-box;padding:8px!important}
 .sgm-mobile .footer_column{width:100%!important;min-width:0!important}
 .sgm-mobile .footer_column_heading{cursor:pointer;min-height:40px}
@@ -372,7 +373,7 @@ html.sgm-mobile{ background:var(--sgm-bg)!important; -webkit-text-size-adjust:10
 .sgm-mobile .lightbox .lightbox-content-nav-btn-icon{font-size:28px!important}
 .sgm-mobile .lightbox .lightbox-footer-outer,.sgm-mobile .lightbox .lightbox-footer-inner{flex:0 0 auto!important;max-width:100%!important;min-width:0!important;width:100%!important;margin:0!important;padding:2px!important;box-sizing:border-box!important;overflow-x:auto!important;overflow-y:hidden!important}
 .sgm-mobile .lightbox .lightbox-thumbnails{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;min-width:max-content!important;max-width:none!important}
-.sgm-mobile.sgm-viewer-open .sgm-epic-widget,.sgm-mobile:has(.sgm-image-modal:not([hidden])) .sgm-epic-widget{visibility:hidden!important}
+.sgm-mobile.sgm-viewer-open #steamgifts-ownership-launcher,.sgm-mobile:has(.sgm-image-modal:not([hidden])) #steamgifts-ownership-launcher{visibility:hidden!important}
 
 
 /* 1.3.2: mobile typography, pagination, widgets and giveaway detail. */
@@ -762,7 +763,7 @@ html.sgm-mobile.sgm-esgst .esgst-popup-layer:has(.esgst-settings-menu){padding:8
 html.sgm-mobile.sgm-esgst .esgst-popup:has(.esgst-settings-menu){width:min(100%,720px)!important;max-width:100%!important;min-width:0!important;max-height:calc(100dvh - 16px)!important;padding:12px!important;box-sizing:border-box!important;overflow:auto!important;overscroll-behavior:contain;background:var(--sgm-card)!important;color:var(--sgm-ink)!important;text-shadow:none!important;border:1px solid var(--sgm-border)!important;border-radius:12px!important;scroll-padding-bottom:50px}
 html.sgm-mobile.sgm-esgst .esgst-popup:has(.esgst-settings-menu) > :is(.esgst-popup-description,.esgst-popup-scrollable){flex:0 0 auto!important;min-width:0!important;max-width:100%!important;max-height:none!important;overflow:visible!important}
 html.sgm-mobile.sgm-esgst:has(.esgst-popup-layer:not(.esgst-hidden):not(.is-hidden):not([hidden]) .esgst-settings-menu) #sgm-bar{z-index:900!important}
-html.sgm-mobile.sgm-esgst:has(.esgst-popup-layer:not(.esgst-hidden):not(.is-hidden):not([hidden]) .esgst-settings-menu) .sgm-epic-widget{visibility:hidden!important}
+html.sgm-mobile.sgm-esgst:has(.esgst-popup-layer:not(.esgst-hidden):not(.is-hidden):not([hidden]) .esgst-settings-menu) #steamgifts-ownership-launcher{visibility:hidden!important}
 html.sgm-mobile.sgm-esgst .esgst-popup:has(.esgst-settings-menu) > .esgst-popup-actions{position:sticky!important;bottom:-12px!important;flex:0 0 auto!important;display:flex!important;justify-content:flex-end!important;padding:8px 0!important;margin:8px 0 0!important;background:var(--sgm-card)!important;border-top:1px solid var(--sgm-border)!important;z-index:2}
 html.sgm-mobile.sgm-esgst .esgst-popup:has(.esgst-settings-menu) .esgst-popup-close{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--sgm-border)!important;border-radius:8px;background:var(--sgm-panel)!important;color:var(--sgm-link)!important;box-shadow:none!important;font-weight:600}
 html.sgm-mobile.sgm-esgst .sgm-esgst-settings-controls{min-width:0!important;max-width:100%!important;color:var(--sgm-ink)!important}
@@ -1342,13 +1343,6 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
       if(h){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','false');const toggle=()=>{if(mobile.matches)h.setAttribute('aria-expanded',String(!f.classList.toggle('sgm-footer-closed')));};h.addEventListener('click',toggle);h.addEventListener('keydown',e=>{if(mobile.matches&&['Enter',' '].includes(e.key)){e.preventDefault();toggle();}});}
     }
   }
-  function detectEpic(){
-    for(const e of qa('button,a,[role=button],div,span')){
-      if(e.children.length>2||!/^(EPIC\s*\/\s*GOG|EPIC\s*&\s*GOG)$/i.test(e.textContent.trim())||e.closest('.sgm-ui')||isAd(e))continue;
-      const target=e.closest('button,a,[role=button]')||e;
-      if(!isAd(target))target.classList.add('sgm-epic-widget');
-    }
-  }
   // Inline images: delegate only within post content; leave linked non-image destinations alone.
   const gallery=el('div','sgm-ui sgm-image-modal');gallery.hidden=true;gallery.setAttribute('role','dialog');gallery.setAttribute('aria-modal','true');gallery.setAttribute('aria-label','Image viewer');
   const toolbar=el('div','sgm-image-toolbar'),galleryClose=button('Close image viewer','×'),original=el('a','','Open original');original.target='_blank';original.rel='noopener noreferrer';
@@ -1470,7 +1464,7 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
       if(!arrow.hasAttribute('tabindex'))arrow.tabIndex=0;
       if(!arrow.hasAttribute('aria-expanded'))arrow.setAttribute('aria-expanded','false');
     }
-    sidebar();accountRows();discussionRows();messageRows();updateAccount();widgets();detectEpic();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
+    sidebar();accountRows();discussionRows();messageRows();updateAccount();widgets();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
     qa('.giveaway__row-outer-wrap').forEach(reconcileCard);
   }
   function schedule(){if(!scheduled&&mobile.matches){scheduled=true;requestAnimationFrame(scan);}}
@@ -1493,7 +1487,7 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.11]',error);
+    console.error('[SteamGifts Mobile 1.3.12]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
