@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.15
+// @version      1.3.16
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -211,7 +211,6 @@ html.sgm-mobile.sgm-black{--sgm-bg:#080808;--sgm-card:#151515;--sgm-border:#333;
 .sgm-mobile.sgm-esgst .esgst-popup,.sgm-mobile.sgm-esgst .esgst-popup-container,.sgm-mobile.sgm-esgst .esgst-popout,.sgm-mobile.sgm-esgst .esgst-modal{max-width:calc(100vw - 12px)!important;max-height:90dvh!important;box-sizing:border-box;overflow:auto!important;overflow-wrap:anywhere}
 .sgm-mobile.sgm-esgst .esgst-popup img,.sgm-mobile.sgm-esgst .esgst-popup video,.sgm-mobile.sgm-esgst .esgst-popup iframe:not([src*="doubleclick"]):not([src*="googlesyndication"]){max-width:100%!important}
 /* Exact launcher ID from the ownership checker, including late insertion. */
-html.sgm-epic-off #steamgifts-ownership-launcher{display:none!important}
 .sgm-mobile .footer_inner_wrap,.sgm-mobile .footer_columns{display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;box-sizing:border-box;padding:8px!important}
 .sgm-mobile .footer_column{width:100%!important;min-width:0!important}
 .sgm-mobile .footer_column_heading{cursor:pointer;min-height:40px}
@@ -945,6 +944,18 @@ html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-actions>:is(.fa-search,:has(.
 html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-actions>:is(.fa-eye,.fa-eye-slash,:has(.fa-eye,.fa-eye-slash)){order:4}
 html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avatar{display:inline-block!important;width:14px!important;height:14px!important;min-width:14px!important;max-width:14px!important;min-height:14px!important;max-height:14px!important;aspect-ratio:1!important;flex:0 0 14px!important;position:static!important;float:none!important;margin:0!important;background-size:cover!important;background-position:center!important;vertical-align:middle!important}
 
+/* 1.3.16: never offer an entry action for a confirmed ended extraction result. */
+html.sgm-mobile.sgm-esgst .sgm-card.sgm-extracted-card.sgm-extracted-ended :is(.esgst-elgb-button,.sgm-enter-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave),
+html.sgm-mobile.sgm-esgst .sgm-card.sgm-extracted-card.sgm-extracted-ended .sgm-enter-actions :is(.esgst-elgb-button,.sgm-enter-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave){display:none!important}
+/* The separate ownership add-on supplies all data, controls and labels. */
+html.sgm-mobile.sgm-epic-support .sgm-card .sgm-art,
+html.sgm-mobile.sgm-epic-support.sgm-esgst .sgm-extracted-card .sgm-art,
+html.sgm-mobile.sgm-epic-support .sgm-ownership-host{position:relative!important;inset:auto!important}
+html.sgm-mobile.sgm-epic-support :is(.sgm-art,.sgm-detail-art,.sgm-ownership-host) .sg-ownership-markers{position:absolute!important;left:5px!important;bottom:5px!important;right:auto!important;top:auto!important;display:flex!important;flex-direction:column!important;gap:3px!important;max-width:calc(100% - 10px);z-index:5!important}
+html.sgm-mobile.sgm-epic-support #sgm-ownership-menu:not([hidden]){display:flex!important;align-items:center;gap:5px;width:100%;min-height:48px;padding:10px 12px!important;background:var(--sgm-card)!important;color:var(--sgm-link)!important;border:1px solid var(--sgm-border)!important;border-radius:8px;font-size:16px!important;font-weight:700;text-align:left;cursor:pointer}
+html.sgm-mobile.sgm-epic-support #sgm-ownership-menu .sgm-ownership-chevron{margin-left:auto;color:var(--sgm-muted)}
+html.sgm-mobile.sgm-epic-support:has(#sgm-ownership-menu:not([hidden])) #steamgifts-ownership-launcher{display:none!important}
+html.sgm-mobile.sgm-epic-support #steamgifts-ownership-panel{max-width:calc(100vw - 16px);max-height:calc(100dvh - 75px);overflow:auto;box-sizing:border-box}
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -963,7 +974,7 @@ html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avata
     }
     groupLabelEdits.clear();
   }
-  function restore(){restoreGroupLabels();for(const [node,marker] of [...moved].reverse()){if(marker.parentNode)marker.replaceWith(node);}moved.clear();qa('.sgm-generated').forEach(e=>e.remove());qa('.sgm-card,.sgm-enter-button,.sgm-enter-active,.sgm-creator-avatar,.sgm-art,.sgm-points,.sgm-copies,.sgm-date,.sgm-creator,.sgm-restriction,.sgm-description-control').forEach(e=>e.classList.remove('sgm-card','sgm-enter-button','sgm-enter-active','sgm-creator-avatar','sgm-art','sgm-points','sgm-copies','sgm-date','sgm-creator','sgm-restriction','sgm-description-control'));}
+  function restore(){restoreOwnership();restoreGroupLabels();for(const [node,marker] of [...moved].reverse()){if(marker.parentNode)marker.replaceWith(node);}moved.clear();qa('.sgm-generated').forEach(e=>e.remove());qa(' .sgm-card,.sgm-extracted-ended,.sgm-enter-button,.sgm-enter-active,.sgm-creator-avatar,.sgm-art,.sgm-points,.sgm-copies,.sgm-date,.sgm-creator,.sgm-restriction,.sgm-description-control').forEach(e=>e.classList.remove('sgm-extracted-ended','sgm-card','sgm-enter-button','sgm-enter-active','sgm-creator-avatar','sgm-art','sgm-points','sgm-copies','sgm-date','sgm-creator','sgm-restriction','sgm-description-control'));}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(options));}catch{}apply();}
   const bar=el('div','sgm-ui');bar.id='sgm-bar';
   const hamburger=button('Open navigation','☰'), brand=el('a','sgm-brand','SteamGifts');brand.href='/';
@@ -1006,6 +1017,48 @@ html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avata
       if(arrow){const c=arrow.closest('.nav__button-container');if(!c)return;e.preventDefault();e.stopImmediatePropagation();const expanded=c.classList.toggle('sgm-nav-expanded');arrow.setAttribute('aria-expanded',String(expanded));}
       else if(e.target.closest('a[href]')){drawer(false);}
     },true);
+  }
+  const ownershipMoves=new Map();
+  const ownershipHosts=new Set();
+  function restoreOwnership(){
+    const menu=qs('#sgm-ownership-menu');if(menu&&!menu.hidden)menu.hidden=true;
+    for(const [marker,{parent,next}] of ownershipMoves){
+      if(marker.isConnected&&parent.isConnected)parent.insertBefore(marker,next?.parentNode===parent?next:null);
+    }
+    ownershipMoves.clear();
+    for(const host of ownershipHosts)host.classList.remove('sgm-ownership-host');
+    ownershipHosts.clear();
+  }
+  function syncOwnership(){
+    if(!options.epic||!mobile.matches){restoreOwnership();return;}
+    const launcher=qs('#steamgifts-ownership-launcher');
+    let menu=qs('#sgm-ownership-menu');
+    if(launcher&&nativeNav&&!menu){
+      menu=button('Open Epic / GOG ownership add-on','','sgm-ui');
+      menu.id='sgm-ownership-menu';
+      menu.append(el('span','sg-launcher-epic','EPIC'),el('span','','/'),el('span','sg-launcher-gog','GOG'),el('span','',' add-on'),el('i','fa fa-chevron-right sgm-ownership-chevron'));
+      menu.onclick=()=>{const actual=qs('#steamgifts-ownership-launcher');if(actual){drawer(false);actual.click();}};
+      const esgst=qa('.nav__button-container',nativeNav).find(n=>qa(':scope > .nav__button',n).some(b=>/ESGST/i.test(b.textContent)));
+      if(esgst)esgst.after(menu);
+      else (qs('.nav__right-container',nativeNav)||nativeNav).append(menu);
+    }
+    if(menu&&menu.hidden===!!launcher)menu.hidden=!launcher;
+    for(const [marker] of ownershipMoves)if(!marker.isConnected)ownershipMoves.delete(marker);
+    for(const host of ownershipHosts)if(!host.isConnected)ownershipHosts.delete(host);
+    for(const marker of qa('.sg-ownership-markers')){
+      const row=marker.closest('.giveaway__row-inner-wrap,.featured__inner-wrap,.giveaway__row-outer-wrap,.giveaway__row');
+      const featured=marker.closest('.featured__outer-wrap');
+      const art=(row&&qs('.sgm-art,.sgm-detail-art',row))||(featured&&qs('.sgm-detail-art',featured));
+      if(art&&!isAd(art)&&art!==marker.parentElement){
+        if(!ownershipMoves.has(marker))ownershipMoves.set(marker,{parent:marker.parentElement,next:marker.nextSibling});
+        art.append(marker);
+      }else if(!art){
+        const host=marker.parentElement;
+        if(host?.matches('.giveaway__column--image,.giveaway__column__image,.giveaway_image,.giveaway_image_thumbnail,.global__image-outer-wrap--game-medium,.global__image-outer-wrap--game-large')&&!isAd(host)){
+          host.classList.add('sgm-ownership-host');ownershipHosts.add(host);
+        }
+      }
+    }
   }
   hamburger.onclick=()=>drawer(!root.classList.contains('sgm-drawer-open'));backdrop.onclick=()=>drawer(false);
   themeBtn.onclick=()=>{options.theme=options.theme==='black'?'light':'black';save();};
@@ -1062,7 +1115,7 @@ html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avata
     }
     const themeRow=el('div','sgm-setting'),themeLabel=el('label','','Theme');themeLabel.htmlFor='sgm-theme-select';const select=el('select');select.id='sgm-theme-select';for(const v of ['black','light']){const o=el('option','',v==='black'?'Black':'Light');o.value=v;select.append(o);}select.value=options.theme;select.onchange=()=>{options.theme=select.value;save();};themeRow.append(themeLabel,select);dialog.append(themeRow);
     setting('esgst','ESGST layout compatibility','Adapt ESGST controls and popups. Does not enable/disable ESGST itself.');
-    const epicRow=setting('epic','Show EPIC / GOG add-on','Shows the floating button if the separate add-on is installed. Does not install or disable the add-on itself.');
+    const epicRow=setting('epic','EPIC / GOG add-on support','Integrates the installed add-on into the menu and places ownership labels on game artwork. Off restores its original interface; does not install or disable the add-on.');
     const epicLink=el('a','sgm-addon-link','Get the EPIC / GOG add-on on GitHub');
     epicLink.href='https://github.com/enigma9q/SteamGifts---Epic-and-GoG-ownership';epicLink.target='_blank';epicLink.rel='noopener noreferrer';epicRow.append(epicLink);
     setting('endingSoon','Show ending-soon giveaway','Display the highlighted giveaway at the top of the homepage.');
@@ -1317,6 +1370,16 @@ html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avata
   const actionLike=e=>e.matches('.giveaway__icon')||!!e.querySelector('.fa-steam,.fa-camera,.fa-search,.fa-eye-slash')||e.matches('.fa-steam,.fa-camera,.fa-search,.fa-eye-slash');
   const esm=e=>/esgst/i.test(classText(e));
   const buttonType=e=>{let t=(e.textContent||'').trim();return /^(?:[+−–-]\s*)?(Enter|Leave)(?:\s+Giveaway)?$/i.test(t);};
+  function extractedHasEnded(columns, now=Date.now()){
+    if(!columns)return false;
+    const time=[...columns.children].find(n=>!n.matches('.giveaway__column--width-fill,.sgm-creator,.sgm-restrictions')&&(n.matches('.sgm-date')||qs('.fa-clock-o,.fa-clock',n)||/^(?:Ended|Ends|Starts)\b/i.test(n.textContent.trim())));
+    if(!time)return false;
+    const label=time.textContent.trim();
+    if(/\bended\b/i.test(label))return true;
+    if(!/\b(?:ends|remaining)\b/i.test(label)||/\bstarts?\b/i.test(label))return false;
+    const stamp=Number(qs('[data-timestamp]',time)?.getAttribute('data-timestamp'));
+    return Number.isFinite(stamp)&&stamp>0&&stamp*1000<=now;
+  }
   function reconcileCard(outer){
     const row=qs('.giveaway__row-inner-wrap',outer),summary=qs('.giveaway__summary',row||outer),heading=qs('.giveaway__heading',summary||outer);
     if(!row||!summary||!heading||isAd(outer))return;
@@ -1352,7 +1415,8 @@ html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avata
       if(!expand){expand=button('Expand ESGST tags','Show tags','sgm-btn sgm-tag-toggle sgm-generated');tags.after(expand);expand.onclick=()=>{const open=tags.classList.toggle('sgm-tags-expanded');expand.textContent=open?'Fewer tags':'Show tags';expand.setAttribute('aria-expanded',String(open));};}
       expand.hidden=tags.scrollHeight<=tags.clientHeight&&!tags.classList.contains('sgm-tags-expanded');
     }
-    const columns=qs('.giveaway__columns:not(.esgst-giveaway-panel)',summary),links=qs('.giveaway__links',summary);
+    const columns=qs('.giveaway__columns:not(.esgst-giveaway-panel):not(.esgst-gv-icons)',summary),links=qs('.giveaway__links',summary);
+    outer.classList.toggle('sgm-extracted-ended',outer.classList.contains('sgm-extracted-card')&&extractedHasEnded(columns));
     const creator=qs('.giveaway__username',summary),avatar=qs(outer.classList.contains('sgm-extracted-card')?'.giveaway_image_avatar,.giveaway__image-avatar,.featured_giveaway_image_avatar':'.giveaway_image_avatar,.giveaway__image-avatar',row);
     if(creator&&avatar&&!isAd(avatar)&&!isAd(creator)){
       avatar.classList.add('sgm-creator-avatar');
@@ -1694,6 +1758,7 @@ html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avata
     }
     sidebar();accountRows();entryRows();detailPageLayout();discussionRows();messageRows();updateAccount();widgets();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
     qa('.giveaway__row-outer-wrap').forEach(reconcileCard);
+    syncOwnership();
   }
   function schedule(){if(!scheduled&&mobile.matches){scheduled=true;requestAnimationFrame(scan);}}
   const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&!n.closest?.('.sgm-ui')&&!n.classList?.contains('sgm-generated'))||r.type==='characterData'&&!r.target.parentElement?.closest('.sgm-ui')))schedule();});
@@ -1702,7 +1767,7 @@ html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avata
     modeBtn.title=options.enabled?'Switch to desktop view':'Switch to mobile view';
     modeBtn.setAttribute('aria-label',modeBtn.title);
     modeBtn.setAttribute('aria-pressed',String(options.enabled));
-    root.classList.toggle('sgm-won-page',/^\/giveaways\/won\/?$/.test(location.pathname));root.classList.toggle('sgm-messages',/^\/messages(?:\/|$)/.test(location.pathname));root.classList.toggle('sgm-ending-off',!options.endingSoon);root.classList.toggle('sgm-mobile',mobile.matches);root.classList.toggle('sgm-black',options.theme==='black');root.classList.toggle('sgm-esgst',options.esgst);root.classList.toggle('sgm-epic-off',!options.epic);root.classList.toggle('sgm-deals',location.pathname.startsWith('/discussions/deals')||!!qs('.page__heading__breadcrumbs a[href="/discussions/deals"]'));
+    root.classList.toggle('sgm-won-page',/^\/giveaways\/won\/?$/.test(location.pathname));root.classList.toggle('sgm-messages',/^\/messages(?:\/|$)/.test(location.pathname));root.classList.toggle('sgm-ending-off',!options.endingSoon);root.classList.toggle('sgm-mobile',mobile.matches);root.classList.toggle('sgm-black',options.theme==='black');root.classList.toggle('sgm-esgst',options.esgst);root.classList.toggle('sgm-epic-support',options.epic);root.classList.toggle('sgm-deals',location.pathname.startsWith('/discussions/deals')||!!qs('.page__heading__breadcrumbs a[href="/discussions/deals"]'));
     for(const [name,v,min,max] of [['g-text',options.giveawayText,12,24],['g-icon',options.giveawayIcon,24,48],['g-desc',options.giveawayDescription,12,24],['d-text',options.discussionText,12,24],['d-icon',options.discussionIcon,14,34],['deal-text',options.dealsText,12,24],['deal-icon',options.dealsIcon,14,34],['m-text',options.messageText,12,24],['m-icon',options.messageIcon,14,34]])root.style.setProperty('--sgm-'+name,Math.max(min,Math.min(max,v))+'px');
     themeBtn.textContent=options.theme==='black'?'☀':'☾';themeBtn.title=options.theme==='black'?'Switch to light theme':'Switch to black theme';
     if(mobile.matches){
@@ -1746,7 +1811,7 @@ html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avata
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.15]',error);
+    console.error('[SteamGifts Mobile 1.3.16]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
