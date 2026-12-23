@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.13
+// @version      1.3.14
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -15,6 +15,19 @@
   // Establish the viewport before the first layout, independent of ESGST.
   const earlyKey='sgm.preferences.v1';
   const viewportValue='width=device-width, initial-scale=1';
+  const zoomKey='sgm.zoom:'+location.pathname+location.search;
+  const historyReturn=performance.getEntriesByType?.('navigation')[0]?.type==='back_forward';
+  function rememberedScale(){
+    try {const n=Number(sessionStorage.getItem(zoomKey));return n>=0.5&&n<=5?n:null;}catch{return null;}
+  }
+  const startupScale=historyReturn?rememberedScale():null;
+  const startupViewport=startupScale===null?viewportValue:'width=device-width, initial-scale='+startupScale;
+  let activeViewport=startupViewport;
+  function rememberScale(){
+    if(!earlyEnabled||!window.visualViewport)return;
+    const scale=window.visualViewport.scale;
+    if(Number.isFinite(scale)&&scale>=0.5&&scale<=5)try{sessionStorage.setItem(zoomKey,String(Math.round(scale*1000)/1000));}catch{}
+  }
   const viewportOriginals=new Map();
   let earlyViewport=null,earlyStyle=null;
   let earlyEnabled=true;
@@ -30,10 +43,10 @@
       if(earlyViewport){earlyViewport.remove();earlyViewport=null;}
       for(const m of native){
         if(!viewportOriginals.has(m))viewportOriginals.set(m,m.getAttribute('content'));
-        if(m.content!==viewportValue)m.content=viewportValue;
+        if(m.content!==startupViewport)m.content=startupViewport;
       }
     }else if(!earlyViewport){
-      earlyViewport=document.createElement('meta');earlyViewport.name='viewport';earlyViewport.content=viewportValue;document.head.prepend(earlyViewport);
+      earlyViewport=document.createElement('meta');earlyViewport.name='viewport';earlyViewport.content=startupViewport;document.head.prepend(earlyViewport);
     }
   }
   const earlyObserver=new MutationObserver(earlySizing);
@@ -65,7 +78,7 @@
     if(options.enabled){
       let m=qs('meta[name="viewport"]');
       if(!m){m=el('meta');m.name='viewport';document.head.append(m);createdViewport=m;}
-      const value='width=device-width, initial-scale=1';
+      const value=activeViewport;
       if(m.getAttribute('content')!==value)m.setAttribute('content',value);
     }else{
       if(createdViewport){createdViewport.remove();createdViewport=null;}
@@ -811,6 +824,79 @@ html.sgm-mobile .sgm-setting .sgm-addon-link{flex:1 1 100%;color:var(--sgm-link)
 html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres{background:var(--sgm-panel)!important;color:var(--sgm-link)!important;border-color:var(--sgm-border)!important;text-shadow:none!important;box-shadow:none!important}
 html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span){background-color:transparent!important;color:var(--sgm-link)!important;text-shadow:none!important}
 
+/* 1.3.14 — notification header, responsive ESGST dialogs and entrants. */
+html.sgm-mobile #sgm-bar{--sgm-header-button:clamp(34px,10.6vw,46px);gap:clamp(3px,1vw,7px)!important}
+html.sgm-mobile #sgm-bar>button:first-child,
+html.sgm-mobile #sgm-bar :is(#sgm-messages-button,#sgm-settings-button,#sgm-theme-button,#sgm-mode-toggle){width:var(--sgm-header-button)!important;min-width:var(--sgm-header-button)!important;height:var(--sgm-header-button)!important;min-height:var(--sgm-header-button)!important;flex:0 0 var(--sgm-header-button)!important;padding:4px!important;display:grid!important;place-items:center;box-sizing:border-box;font-size:clamp(19px,5.7vw,25px)!important}
+html.sgm-mobile #sgm-bar #sgm-messages-button{position:relative;text-decoration:none;background:#ffffff18;color:#fff;border:1px solid #ffffff30;border-radius:8px}
+html.sgm-mobile #sgm-bar .sgm-message-badge{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:12px;background:#d83d46;color:white;font:700 10px/17px system-ui,sans-serif;text-align:center;pointer-events:none}
+html.sgm-mobile #sgm-bar .sgm-message-badge[hidden]{display:none!important}
+html.sgm-mobile #sgm-bar .sgm-brand{font-size:clamp(13px,4.3vw,19px)!important}
+html.sgm-mobile #sgm-account .sgm-account-points{font-size:clamp(12px,3.8vw,16px)!important;font-weight:750;color:#a6e797}
+html.sgm-mobile #sgm-account .sgm-account-level{font-weight:400}
+html.sgm-mobile :is(.sgm-card .sgm-points,.sgm-detail-points){font-weight:650!important;color:var(--sgm-ink)!important}
+
+/* Layer sizes are relative to the available viewport, not ESGST's default
+   50px/25px desktop margins. Keep the results scroll area functional. */
+html.sgm-mobile.sgm-esgst .esgst-popup-layer{padding:8px!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important}
+html.sgm-mobile.sgm-esgst .esgst-popup-layer>.esgst-popup{width:min(100%,720px)!important;max-width:100%!important;min-width:0!important;max-height:calc(100dvh - 16px)!important;padding:12px!important;box-sizing:border-box!important;background:var(--sgm-card)!important;color:var(--sgm-ink)!important;border:1px solid var(--sgm-border)!important;border-radius:12px!important;text-shadow:none!important;overflow:auto!important;overscroll-behavior:contain}
+html.sgm-mobile.sgm-esgst .esgst-popup>:is(.esgst-popup-heading,.esgst-popup-description,.esgst-popup-actions){flex-shrink:0!important;min-width:0!important;max-width:100%!important}
+html.sgm-mobile.sgm-esgst .esgst-popup>.esgst-popup-scrollable{min-height:0!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+html.sgm-mobile.sgm-esgst .esgst-popup-scrollable>.esgst-text-left{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
+html.sgm-mobile.sgm-esgst:has(.esgst-popup-layer:not(.esgst-hidden):not(.is-hidden):not([hidden])) #sgm-bar{z-index:900!important}
+html.sgm-mobile.sgm-esgst:has(.esgst-popup-layer:not(.esgst-hidden):not(.is-hidden):not([hidden])) #steamgifts-ownership-launcher{visibility:hidden!important}
+html.sgm-mobile.sgm-esgst .esgst-popup .esgst-popup-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;justify-content:center!important;align-items:center!important;margin-top:8px!important;padding-top:8px!important;border-top:1px solid var(--sgm-border)!important}
+html.sgm-mobile.sgm-esgst :is(.esgst-popup-actions,.esgst-popup) :is(a,button).esgst-popup-close:not(.esgst-hidden):not(.is-hidden):not(.hide):not([hidden]),
+html.sgm-mobile.sgm-esgst .esgst-popup-actions>a:not(.esgst-hidden):not(.is-hidden):not(.hide):not([hidden]),
+html.sgm-mobile :is(.popup,.popup__heading) :is(.b-close,.popup__close):not(.hide):not(.is-hidden):not([hidden]){display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;min-width:64px!important;max-width:100%!important;margin:0!important;padding:8px 14px!important;box-sizing:border-box!important;background:var(--sgm-panel)!important;color:var(--sgm-link)!important;border:1px solid var(--sgm-border)!important;border-radius:8px!important;box-shadow:none!important;text-shadow:none!important;text-decoration:none!important;font-weight:650!important;font-size:14px!important;line-height:1.3!important;cursor:pointer}
+html.sgm-mobile.sgm-esgst .esgst-popup-actions>.esgst-popup-close{color:var(--sgm-ink)!important}
+/* ESGST toggle options are native popouts appended to body. Center the
+   options when narrow instead of relying on its desktop anchor offsets. */
+html.sgm-mobile.sgm-esgst .esgst-popout:has(>.esgst-toggle-switch-container){position:fixed!important;left:50%!important;right:auto!important;top:max(60px,10dvh)!important;bottom:auto!important;transform:translateX(-50%)!important;width:min(480px,calc(100% - 24px))!important;max-width:calc(100% - 24px)!important;min-width:0!important;height:auto!important;max-height:calc(90dvh - 64px)!important;padding:12px!important;box-sizing:border-box!important;background:var(--sgm-panel)!important;color:var(--sgm-ink)!important;border:1px solid var(--sgm-border)!important;border-radius:10px!important;overflow:auto!important;text-shadow:none!important}
+html.sgm-mobile.sgm-esgst .esgst-popout .esgst-toggle-switch-container{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;margin:8px 0;white-space:normal!important;text-align:left!important}
+html.sgm-mobile.sgm-esgst .esgst-popout .esgst-toggle-switch-container>.esgst-toggle-switch{flex:none!important;margin:0!important}
+html.sgm-mobile.sgm-esgst .esgst-popout .esgst-toggle-switch-container>span{min-width:0;flex:1 1 0;overflow-wrap:anywhere}
+
+/* ESGST Grid View gives the extractor a fixed-width thumbnail and a hover
+   summary. In mobile view the same native nodes become full width cards. */
+html.sgm-mobile.sgm-esgst .esgst-popup-scrollable .sgm-extracted-wrapper,
+html.sgm-mobile.sgm-esgst .esgst-popup-scrollable .sgm-extracted-card{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:4px 0!important;box-sizing:border-box!important;text-align:left!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card :is(.giveaway__row-inner-wrap,.giveaway__summary,.giveaway__heading,.sgm-art){width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;transform:none!important;scale:none!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .giveaway__summary{position:static!important;inset:auto!important;margin:0!important;padding:0!important;max-height:none!important;overflow:visible!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .esgst-gv-popout{display:flex!important;border:0!important;box-shadow:none!important;background:var(--sgm-card)!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-art{position:static!important;inset:auto!important;height:auto!important;margin:0!important;aspect-ratio:184/69!important;background-size:contain!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-art img{width:100%!important;max-width:100%!important;height:auto!important;object-fit:contain}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .esgst-gv-icons{float:none!important;height:auto!important;margin:0!important;position:static!important;order:2;display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .esgst-gv-icons .esgst-gv-time{display:none!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id{display:inline-flex!important;align-items:center!important;gap:4px!important;flex-wrap:wrap!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-bottom{grid-template-columns:minmax(0,1fr) max-content!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-enter-actions{max-width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-enter-actions :is(.esgst-gp-button,.esgst-elgb-button,.giveaway__quick-entry-wrap){position:static!important;inset:auto!important;float:none!important;transform:none!important;margin:0!important}
+html.sgm-mobile.sgm-esgst :is(.sgm-extracted-card,.featured__outer-wrap) .esgst-gc-panel>.esgst-gc-genres{flex:1 1 100%!important;max-width:100%!important;width:auto!important;white-space:normal!important;overflow-wrap:anywhere!important}
+@media(max-width:480px){html.sgm-mobile.sgm-esgst :is(.sgm-card,.featured__outer-wrap) .esgst-gc-panel>.esgst-gc-genres{flex:1 1 100%!important;width:auto!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}}
+html.sgm-mobile .sgm-card .giveaway__links a:is(.sgm-entry-count,.sgm-comment-count):has(i.fa,svg)::before{content:none!important;display:none!important}
+html.sgm-mobile .sgm-card .giveaway__links a.sgm-entry-count.sgm-count-numeric::after{content:" entries"}
+html.sgm-mobile .sgm-card .giveaway__links a.sgm-comment-count.sgm-count-numeric::after{content:" comments"}
+
+/* Entries user statistics — labels come from the original table headers,
+   not guesses about the user's values. Keep all original links and nodes. */
+html.sgm-mobile .sgm-entrant-table>.table__heading:not(:has(.esgst-ts-sort,.esgst-ts-button,[role=button],button,a)){display:none!important}
+html.sgm-mobile .sgm-entrant-table>.table__heading:has(.esgst-ts-button){display:flex!important;flex-wrap:wrap!important;gap:6px!important;padding:8px!important;align-items:center!important}
+html.sgm-mobile .sgm-entrant-table>.table__heading:has(.esgst-ts-button)>*{flex:1 1 85px!important;width:auto!important;min-width:0!important;white-space:normal!important;font-size:12px!important;text-align:center!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-card{margin:8px 0!important;border:1px solid var(--sgm-border)!important;background:var(--sgm-card)!important;border-radius:10px!important;overflow:hidden}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:start!important;padding:10px!important;min-width:0!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-row>*{width:auto!important;max-width:100%!important;min-width:0!important;height:auto!important;float:none!important;white-space:normal!important;overflow-wrap:anywhere!important;box-sizing:border-box!important;text-align:left!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-name{grid-column:1/-1;min-height:38px!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:5px!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-row:has(>.sgm-entrant-avatar)>.sgm-entrant-name{grid-column:1/-1;grid-row:1;padding-left:calc(var(--sgm-d-icon)*1.3 + 10px)!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-avatar{grid-column:1;grid-row:1;align-self:center;justify-self:start;z-index:1}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-name .table__column__heading,html.sgm-mobile .sgm-entrant-table a.sgm-entrant-name{font-size:var(--sgm-d-text)!important;font-weight:700!important;color:var(--sgm-link)!important;line-height:1.4!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-stat{font-size:calc(var(--sgm-d-text)*.87)!important;line-height:1.4!important;padding:5px 0!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-stat>*{max-width:100%!important;white-space:normal!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-stat::before{content:attr(data-sgm-stat);display:block;font:600 .85em/1.3 system-ui,sans-serif;color:var(--sgm-muted);margin-bottom:3px}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-date{grid-column:1/-1;border-top:1px solid var(--sgm-border)!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-avatar .table_image_avatar{width:calc(var(--sgm-d-icon)*1.3)!important;height:calc(var(--sgm-d-icon)*1.3)!important;min-width:0!important}
+html.sgm-mobile .sgm-entrant-table .sgm-entrant-row .fa:not(.fa-spin){font-size:var(--sgm-d-icon)!important}
+
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -834,13 +920,18 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
   const bar=el('div','sgm-ui');bar.id='sgm-bar';
   const hamburger=button('Open navigation','☰'), brand=el('a','sgm-brand','SteamGifts');brand.href='/';
   const account=el('span');account.id='sgm-account';
+  const accountPoints=el('strong','sgm-account-points'),accountLevel=el('span','sgm-account-level');
+  account.append(accountPoints,accountLevel);
+  const messages=el('a','sgm-btn');messages.id='sgm-messages-button';messages.href='/messages';messages.setAttribute('aria-label','Messages');messages.title='Messages';
+  const messageBadge=el('span','sgm-message-badge');messageBadge.hidden=true;
+  messages.append(el('i','fa fa-envelope-o'),messageBadge);
   const settingsBtn=button('Mobile layout settings','⚙'), themeBtn=button('Switch light or black theme','☀');
   const modeBtn=button('Switch to desktop view','');modeBtn.id='sgm-mode-toggle';modeBtn.append(el('i','fa fa-desktop'));
   const modeGroup=el('div','sgm-mode-group');modeGroup.append(modeBtn);
   const activateBtn=button('Activate mobile layout','📲');activateBtn.id='sgm-activate';activateBtn.title='Activate mobile layout';document.body.append(activateBtn);
   settingsBtn.id='sgm-settings-button';themeBtn.id='sgm-theme-button';
   const brandGroup=el('div','sgm-brand-group');brandGroup.append(brand,account);
-  bar.append(hamburger,brandGroup,modeGroup,settingsBtn,themeBtn);
+  bar.append(hamburger,brandGroup,messages,modeGroup,settingsBtn,themeBtn);
   (nativeHeader||document.body.firstChild).before(bar);
   const backdrop=el('div','sgm-ui');backdrop.id='sgm-backdrop';backdrop.hidden=true;document.body.append(backdrop);
   let drawerHeading;
@@ -885,7 +976,19 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
     if(!nativeNav)return;
     const a=qa('.nav__button',nativeNav).find(x=>/Account|\d+P\s*\//i.test(x.textContent));
     const s=a?.textContent.match(/(\d[\d,]*\s*P)\s*\/\s*Level\s*(\d+(?:\.\d+)?)/i);
-    const label=s?s[1]+' · Lv '+s[2]:'';if(account.textContent!==label)account.textContent=label;
+    const points=s?s[1]:'',level=s?' · Lv '+s[2]:'';
+    if(accountPoints.textContent!==points)accountPoints.textContent=points;
+    if(accountLevel.textContent!==level)accountLevel.textContent=level;
+    const nativeMessage=qa('a[href]',nativeNav).find(n=>{try{return new URL(n.href,location.href).pathname.replace(/\/$/,'')==='/messages';}catch{return false;}});
+    const counter=nativeMessage?.closest('.nav__button-container')?.querySelector('.nav__notification');
+    const count=counter&&!counter.matches('.is-hidden,.esgst-hidden,.hide,[hidden]')?Number(counter.textContent.replace(/,/g,'').trim()):0;
+    const unread=Number.isFinite(count)&&count>0?count:0;
+    const badgeText=unread>99?'99+':String(unread);
+    if(messageBadge.textContent!==badgeText)messageBadge.textContent=badgeText;
+    messageBadge.hidden=!unread;
+    const label=unread?'Messages — '+unread+' unread':'Messages';
+    messages.title=label;messages.setAttribute('aria-label',label);
+    if(nativeMessage)messages.href=nativeMessage.href;
   }
   const modal=el('div','sgm-ui sgm-settings-modal');modal.hidden=true;
   const dialog=el('section','sgm-settings-dialog');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Mobile layout settings');modal.append(dialog);document.body.append(modal);
@@ -1089,6 +1192,35 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
       if(matched)table.classList.add('sgm-account-table');
     }
   }
+  function entryRows(){
+    if(!/^\/giveaway\/[^/]+\/[^/]+\/entries\/?$/.test(location.pathname))return;
+    for(const table of qa('.table')){
+      const head=qs(':scope > .table__heading',table);
+      if(!head||isAd(table))continue;
+      const headers=[...head.children].map(c=>c.textContent.trim().replace(/\s+/g,' '));
+      if(headers[0]?.toLowerCase()!=='user'||!headers.some(h=>/^date$/i.test(h)))continue;
+      let complete=true,matched=0;
+      for(const row of qa('.table__row-inner-wrap',table)){
+        if(row.closest('.table')!==table||isAd(row))continue;
+        const cols=[...row.children],title=cols.find(c=>qs('a.table__column__heading[href*="/user/"]',c)||c.matches('a.table__column__heading[href*="/user/"]'));
+        const art=cols.find(c=>c.matches('.table_image_avatar')||qs('.table_image_avatar',c));
+        if(!title){complete=false;continue;}
+        const cells=cols.filter(c=>c!==title&&c!==art);
+        if(cells.length!==headers.length-1){complete=false;continue;}
+        row.classList.add('sgm-entrant-row');row.parentElement?.classList.add('sgm-entrant-card');
+        title.classList.add('sgm-entrant-name');
+        if(art&&art!==title)art.classList.add('sgm-entrant-avatar');
+        cells.forEach((c,i)=>{
+          const label=headers[i+1];c.classList.add('sgm-entrant-stat');
+          c.dataset.sgmStat=label;
+          c.classList.toggle('sgm-entrant-date',/^date$/i.test(label));
+          c.classList.toggle('sgm-entrant-online',/^last online$/i.test(label));
+          c.classList.toggle('sgm-entrant-level',/^contributor level$/i.test(label));
+        });matched++;
+      }
+      table.classList.toggle('sgm-entrant-table',complete&&matched>0);
+    }
+  }
   function discussionRows(){
     for(const row of qa('.table__row-inner-wrap')){
       if(isAd(row)||!qs(':scope > .table__column--last-comment',row))continue;
@@ -1125,6 +1257,11 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
     const row=qs('.giveaway__row-inner-wrap',outer),summary=qs('.giveaway__summary',row||outer),heading=qs('.giveaway__heading',summary||outer);
     if(!row||!summary||!heading||isAd(outer))return;
     outer.classList.add('sgm-card');
+    if(options.esgst&&outer.closest('.esgst-popup-scrollable')){
+      outer.classList.add('sgm-extracted-card');
+      const parent=outer.parentElement;
+      if(parent&&parent.parentElement?.closest('.esgst-popup-scrollable')&&!isAd(parent))parent.classList.add('sgm-extracted-wrapper');
+    }
     for(const n of qa(':scope > .giveaway__heading__thin',heading)){
       n.classList.toggle('sgm-points',/^\(\s*[\d,.]+\s*P\s*\)$/i.test(n.textContent.trim()));
       n.classList.toggle('sgm-copies',/copies?/i.test(n.textContent));
@@ -1163,6 +1300,10 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
         move(creator,identity);
       }else if(avatar.parentElement!==identity)move(avatar,identity,creator);
     }
+    if(options.esgst&&outer.classList.contains('sgm-extracted-card')&&columns&&creator&&!columns.contains(creator)){
+      const creatorWrapper=creator.closest('.giveaway__column--width-fill,.esgst-gv-creator');
+      if(creatorWrapper&&summary.contains(creatorWrapper)&&!creatorWrapper.contains(columns))move(creatorWrapper,columns);
+    }
     const bottom=qs('.sgm-bottom',summary)||makeGroup('sgm-bottom',summary);
     const info=qs('.sgm-info',bottom)||makeGroup('sgm-info',bottom);
     const entryWrap=qs('.sgm-enter-actions',bottom)||makeGroup('sgm-enter-actions',bottom);
@@ -1174,7 +1315,7 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
       const restrictions=qs(':scope > .sgm-restrictions',columns)||makeGroup('sgm-restrictions',columns);
       for(const n of qa(':scope > *',columns)){
         if(n===restrictions||isAd(n))continue;
-        if(n.matches('.giveaway__column--width-fill')||n.contains(creator)){n.classList.add('sgm-creator');continue;}
+        if(n.matches('.giveaway__column--width-fill')||(creator&&n.contains(creator))){n.classList.add('sgm-creator');continue;}
         if(qs('.fa-clock-o,.fa-clock',n)||/remaining/i.test(n.textContent)&&qs('[data-timestamp]',n)){n.classList.add('sgm-date');continue;}
         if(/giveaway__column--(?:contributor-level|group|whitelist|region|invite|wishlist)/i.test(classText(n))||/^(?:contributor level|group|whitelist|region restricted|invite only|wishlist)/i.test(n.getAttribute('title')||'')){
           n.classList.add('sgm-restriction');move(n,restrictions);
@@ -1183,13 +1324,17 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
     }
     // Entries and comments use the original links: no second comments button.
     if(links)for(const n of qa('a[href]',links)){
-      n.classList.toggle('sgm-entry-count',/entr(?:y|ies)/i.test(n.textContent));
-      n.classList.toggle('sgm-comment-count',/comments?/i.test(n.textContent));
+      const entry=/entr(?:y|ies)/i.test(n.textContent)||/\/entries\/?(?:[?#]|$)/.test(n.getAttribute('href')||'');
+      const comment=/comments?/i.test(n.textContent)||!!qs('.fa-comment,.fa-comments,.fa-comment-o,.fa-comments-o',n);
+      n.classList.toggle('sgm-entry-count',entry);
+      n.classList.toggle('sgm-comment-count',!entry&&comment);
+      const numeric=/^[\d,.]+$/.test(n.textContent.trim());
+      n.classList.toggle('sgm-count-numeric',numeric);
     }
     // ESGST/native entry buttons: decorate the actual clickable element, never create a fake action.
     if(options.esgst){
       for(const control of qa('.esgst-gp-button,.esgst-elgb-button',row)){
-        if(control.closest('.lightbox,.esgst-popup,.giveaway__description-panel')||isAd(control))continue;
+        if(control.closest('.lightbox,.giveaway__description-panel')||isAd(control))continue;
         if(!entryWrap.contains(control))move(control,entryWrap);
       }
     }
@@ -1483,7 +1628,7 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
       if(!arrow.hasAttribute('tabindex'))arrow.tabIndex=0;
       if(!arrow.hasAttribute('aria-expanded'))arrow.setAttribute('aria-expanded','false');
     }
-    sidebar();accountRows();discussionRows();messageRows();updateAccount();widgets();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
+    sidebar();accountRows();entryRows();discussionRows();messageRows();updateAccount();widgets();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
     qa('.giveaway__row-outer-wrap').forEach(reconcileCard);
   }
   function schedule(){if(!scheduled&&mobile.matches){scheduled=true;requestAnimationFrame(scan);}}
@@ -1503,10 +1648,41 @@ html.sgm-mobile.sgm-black.sgm-esgst .esgst-gc-panel .esgst-gc-genres :is(a,span)
     lastESGST=options.esgst;
   }
   apply();
+  if(nativeNav)new MutationObserver(()=>{if(mobile.matches)updateAccount();}).observe(nativeNav,{subtree:true,attributes:true,attributeFilter:['class','hidden'],childList:true,characterData:true});
+  // History restoration: try the saved initial scale once, then leave all native
+  // zoom controls available. No CSS zoom and no permanent max/user-scalable limit.
+  window.addEventListener('pagehide',()=>{if(options.enabled)rememberScale();cancelHistoryZoom();});
+  let zoomRestoreTimer=0,zoomCleanupTimer=0,zoomMeta=null,zoomContent=null;
+  function cancelHistoryZoom(){
+    clearTimeout(zoomRestoreTimer);clearTimeout(zoomCleanupTimer);
+    if(zoomMeta&&zoomMeta.isConnected&&zoomMeta.getAttribute('content')===zoomContent)zoomMeta.setAttribute('content',activeViewport);
+    zoomMeta=null;zoomContent=null;
+  }
+  for(const event of ['pointerdown','touchstart','keydown'])window.addEventListener(event,cancelHistoryZoom,{capture:true,passive:true});
+  window.addEventListener('pageshow',event=>{
+    if(!options.enabled||(!event.persisted&&!historyReturn))return;
+    schedule();
+    const scale=rememberedScale();
+    if(scale===null||!window.visualViewport){setViewport();return;}
+    cancelHistoryZoom();
+    activeViewport='width=device-width, initial-scale='+scale;
+    setViewport();
+    zoomRestoreTimer=setTimeout(()=>{
+      if(!options.enabled||Math.abs(window.visualViewport.scale-scale)<0.06)return;
+      const meta=qs('meta[name="viewport"]');
+      if(!meta)return;
+      // Some mobile engines ignore dynamic initial-scale; the temporary
+      // bounds are best effort and are immediately removed.
+      zoomMeta=meta;
+      zoomContent='width=device-width, initial-scale='+scale+', minimum-scale='+scale+', maximum-scale='+scale;
+      meta.setAttribute('content',zoomContent);
+      zoomCleanupTimer=setTimeout(cancelHistoryZoom,100);
+    },120);
+  });
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.13]',error);
+    console.error('[SteamGifts Mobile 1.3.14]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
