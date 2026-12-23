@@ -2,15 +2,18 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Test version: 1.3.15** — experimental build; the latest stable version on `main` remains 1.3.13.
+**Test version: 1.3.16** — experimental build; the latest stable version on `main` remains 1.3.13.
 
 ## Test changes
+
+- Hide entry/leave actions for confirmed ended extractor results while extraction is in progress; retain the external giveaway link.
+- Optional Epic/GOG integration places the ownership panel launcher in the mobile navigation menu and the store ownership badges on the game artwork. Turning support off restores the add-on’s own interface.
 
 - Header unread-message counter with a larger envelope icon and bolder points.
 - Full-width discussion headings, a compact themed user profile and extractor toolbar / artwork / avatar alignment.
 - Responsive ESGST popup actions, settings popouts, extracted giveaway cards and entry statistics.
 - Best-effort restoration of the previous native browser zoom on Back/Forward without permanently limiting pinch-to-zoom.
-- Browser/ESGST integration testing is still pending.
+- Version 1.3.15 was tested on mobile by the project owner; the 1.3.16 changes still need live browser/add-on verification.
 
 ## Features
 
