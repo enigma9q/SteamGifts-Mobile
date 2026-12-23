@@ -2,7 +2,14 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Current version: 1.3.13**
+**Test version: 1.3.14** — experimental build; the latest stable version on `main` remains 1.3.13.
+
+## Test changes
+
+- Header unread-message counter and bolder points.
+- Responsive ESGST popup actions, settings popouts, extracted giveaway cards and entry statistics.
+- Best-effort restoration of the previous native browser zoom on Back/Forward without permanently limiting pinch-to-zoom.
+- Browser/ESGST integration testing is still pending.
 
 ## Features
 
@@ -21,7 +28,7 @@ A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) e
 ## Installation
 
 1. Install a compatible userscript manager, such as Tampermonkey or Violentmonkey, in your browser.
-2. Open the [userscript installation link](https://raw.githubusercontent.com/enigma9q/SteamGifts-Mobile/main/SteamGifts-Mobile.user.js).
+2. Open the [userscript installation link](https://raw.githubusercontent.com/enigma9q/SteamGifts-Mobile/test-1.3.14/SteamGifts-Mobile.user.js).
 3. Confirm installation in your userscript manager.
 4. Visit SteamGifts. Open the gear icon to customize the layout.
 
