@@ -2,11 +2,12 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Test version: 1.3.14** — experimental build; the latest stable version on `main` remains 1.3.13.
+**Test version: 1.3.15** — experimental build; the latest stable version on `main` remains 1.3.13.
 
 ## Test changes
 
-- Header unread-message counter and bolder points.
+- Header unread-message counter with a larger envelope icon and bolder points.
+- Full-width discussion headings, a compact themed user profile and extractor toolbar / artwork / avatar alignment.
 - Responsive ESGST popup actions, settings popouts, extracted giveaway cards and entry statistics.
 - Best-effort restoration of the previous native browser zoom on Back/Forward without permanently limiting pinch-to-zoom.
 - Browser/ESGST integration testing is still pending.
