@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.14
+// @version      1.3.15
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -897,6 +897,54 @@ html.sgm-mobile .sgm-entrant-table .sgm-entrant-date{grid-column:1/-1;border-top
 html.sgm-mobile .sgm-entrant-table .sgm-entrant-avatar .table_image_avatar{width:calc(var(--sgm-d-icon)*1.3)!important;height:calc(var(--sgm-d-icon)*1.3)!important;min-width:0!important}
 html.sgm-mobile .sgm-entrant-table .sgm-entrant-row .fa:not(.fa-spin){font-size:var(--sgm-d-icon)!important}
 
+/* 1.3.15: discussion details, profile statistics and extractor polish. */
+html.sgm-mobile #sgm-bar #sgm-messages-button>.fa{font-size:clamp(22px,6.6vw,29px)!important;line-height:1!important;display:block!important;margin:0!important}
+
+/* Discussion breadcrumbs get their own line; the full title is never
+   squeezed between native bookmark/hide/status controls. */
+html.sgm-mobile.sgm-discussion-detail .page__heading:has(>.page__heading__breadcrumbs h1){display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;min-width:0!important;width:100%!important;max-width:100%!important;height:auto!important;box-sizing:border-box!important;background:transparent!important;padding:0!important}
+html.sgm-mobile.sgm-discussion-detail .page__heading:has(>.page__heading__breadcrumbs h1)>.page__heading__breadcrumbs{order:-10!important;display:flex!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;padding:8px 10px!important;box-sizing:border-box!important;white-space:normal!important;text-align:left!important;border:1px solid var(--sgm-border)!important;border-radius:8px!important;background:var(--sgm-panel)!important;color:var(--sgm-link)!important}
+html.sgm-mobile.sgm-discussion-detail .page__heading__breadcrumbs:has(h1)>:not(h1):not(:has(h1)){flex:0 1 auto!important;min-width:0!important;max-width:100%!important;width:auto!important;white-space:normal!important;overflow-wrap:break-word!important}
+html.sgm-mobile.sgm-discussion-detail .page__heading__breadcrumbs:has(h1)>:is(h1,a:has(h1)){display:block!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;margin:2px 0 0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:calc(var(--sgm-d-text)*1.18)!important;font-weight:700!important;line-height:1.35!important;overflow-wrap:anywhere!important;color:var(--sgm-link)!important}
+html.sgm-mobile.sgm-discussion-detail.sgm-deals .page__heading__breadcrumbs:has(h1)>:is(h1,a:has(h1)){font-size:calc(var(--sgm-deal-text)*1.18)!important}
+html.sgm-mobile.sgm-discussion-detail .page__heading__breadcrumbs a>h1{display:block!important;max-width:100%!important;width:100%!important;min-width:0!important;margin:0!important;font-size:inherit!important;line-height:inherit!important;white-space:normal!important;overflow-wrap:anywhere!important;text-overflow:clip!important;overflow:visible!important}
+html.sgm-mobile.sgm-discussion-detail .page__heading__breadcrumbs h1>a{font-size:inherit!important;line-height:inherit!important;color:inherit!important;white-space:normal!important;overflow:visible!important;max-width:100%!important;overflow-wrap:anywhere!important}
+html.sgm-mobile.sgm-discussion-detail .page__heading:has(>.page__heading__breadcrumbs h1)>:not(.page__heading__breadcrumbs){flex:0 1 auto!important;min-width:0!important;max-width:100%!important;margin:0!important}
+html.sgm-mobile.sgm-discussion-detail .page__heading:has(>.page__heading__breadcrumbs h1)>:is(.page__heading__button,.esgst-button-container,.esgst-button){min-height:40px!important;box-sizing:border-box!important}
+html.sgm-mobile.sgm-discussion-detail .comment__description a{white-space:normal!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:normal!important}
+
+/* User profiles: preserve SteamGifts/ESGST's two column groups in the DOM,
+   but stack them visually and give every statistic its own labelled row. */
+html.sgm-mobile.sgm-profile-page .featured__outer-wrap:has(.featured__table){background:var(--sgm-card)!important;background-image:none!important;color:var(--sgm-ink)!important;border:1px solid var(--sgm-border)!important;border-radius:10px!important;margin:6px 0!important;padding:0!important;box-sizing:border-box!important}
+html.sgm-mobile.sgm-profile-page .featured__outer-wrap:has(.featured__table) :is(.featured__container,.featured__inner-wrap,.featured__summary){background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--sgm-ink)!important;min-width:0!important;max-width:100%!important;min-height:0!important;height:auto!important;text-shadow:none!important}
+html.sgm-mobile.sgm-profile-page .featured__outer-wrap:has(.featured__table) .featured__inner-wrap{gap:8px!important;align-items:stretch!important;padding:10px!important}
+html.sgm-mobile.sgm-profile-page .featured__outer-wrap:has(.featured__table) .featured__summary{padding:0!important}
+html.sgm-mobile.sgm-profile-page .featured__outer-wrap:has(.featured__table) .global__image-outer-wrap--avatar-large{width:clamp(76px,24vw,112px)!important;height:auto!important;aspect-ratio:1!important;min-width:0!important;max-width:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:4px!important;box-sizing:border-box!important;flex:none!important;align-self:flex-start;border-radius:10px!important;background:var(--sgm-panel)!important;border:1px solid var(--sgm-border)!important;box-shadow:none!important}
+html.sgm-mobile.sgm-profile-page .featured__outer-wrap:has(.featured__table) .global__image-outer-wrap--avatar-large :is(img,.global__image-inner-wrap){display:block!important;width:100%!important;height:100%!important;min-width:0!important;max-width:100%!important;aspect-ratio:1!important;object-fit:cover!important;background-size:cover!important;background-position:center!important;border-radius:6px!important}
+html.sgm-mobile.sgm-profile-page .featured__outer-wrap:has(.featured__table) .featured__heading{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;min-width:0!important;max-width:100%!important;height:auto!important;margin:0 0 6px!important;padding:0!important;color:var(--sgm-ink)!important;white-space:normal!important}
+html.sgm-mobile.sgm-profile-page .featured__outer-wrap:has(.featured__table) .featured__heading__medium{font-size:calc(var(--sgm-d-text)*1.35)!important;font-weight:700!important;line-height:1.4!important;color:var(--sgm-link)!important;white-space:normal!important;overflow-wrap:anywhere!important;text-shadow:none!important}
+html.sgm-mobile.sgm-profile-page .featured__table{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+html.sgm-mobile.sgm-profile-page .featured__table>*:not([hidden]):not(.is-hidden):not(.esgst-hidden):not(.hide){display:block!important;flex:none!important;float:none!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+html.sgm-mobile.sgm-profile-page .featured__table .featured__table__row:not([hidden]):not(.is-hidden):not(.esgst-hidden):not(.hide){display:grid!important;grid-template-columns:minmax(0,35%) minmax(0,1fr)!important;align-items:center!important;gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:34px!important;height:auto!important;margin:0!important;padding:8px 2px!important;box-sizing:border-box!important;border-top:1px solid var(--sgm-border)!important;background:transparent!important;font-size:calc(var(--sgm-d-text)*.93)!important;line-height:1.45!important;text-shadow:none!important}
+html.sgm-mobile.sgm-profile-page .featured__table .featured__table__row>:is(.featured__table__row__left,.featured__table__row__right){display:block!important;float:none!important;min-width:0!important;max-width:100%!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;box-sizing:border-box!important;font-size:inherit!important;line-height:inherit!important;white-space:normal!important;overflow-wrap:anywhere!important;text-shadow:none!important}
+html.sgm-mobile.sgm-profile-page .featured__table .featured__table__row__left{color:var(--sgm-muted)!important;text-align:left!important;font-weight:600!important;opacity:1!important}
+html.sgm-mobile.sgm-profile-page .featured__table .featured__table__row__right{color:var(--sgm-ink)!important;text-align:right!important;opacity:1!important}
+html.sgm-mobile.sgm-profile-page .featured__table .featured__table__row__right :is(a,span,div){max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;text-shadow:none!important}
+html.sgm-mobile.sgm-profile-page .featured__table .featured__table__row__right a:not(.is-hidden):not(.esgst-hidden){color:var(--sgm-link)!important}
+
+/* Extract/Re-Extract/Cancel occupy the whole row under the title and gear.
+   Keep the original changing button, including ESGST's busy state. */
+html.sgm-mobile.sgm-esgst .page__heading[data-esgst="ge"]>.sgm-extractor-run{order:10!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+html.sgm-mobile.sgm-esgst .page__heading[data-esgst="ge"]>.sgm-extractor-run.esgst-button:not(.esgst-hidden):not(.is-hidden):not([hidden]),
+html.sgm-mobile.sgm-esgst .page__heading[data-esgst="ge"]>.sgm-extractor-run .esgst-button:not(.esgst-hidden):not(.is-hidden):not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:44px!important;margin:0!important;padding:8px 12px!important;box-sizing:border-box!important;border-radius:7px!important;font-size:var(--sgm-d-text)!important;font-weight:700!important;line-height:1.3!important;white-space:normal!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-art{aspect-ratio:460/215!important;background-size:contain!important;border-radius:7px!important}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-actions>*{order:5}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-actions>:is(.fa-steam,:has(.fa-steam)){order:1}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-actions>:is(.fa-camera,:has(.fa-camera)){order:2}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-actions>:is(.fa-search,:has(.fa-search)){order:3}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-actions>:is(.fa-eye,.fa-eye-slash,:has(.fa-eye,.fa-eye-slash)){order:4}
+html.sgm-mobile.sgm-esgst .sgm-extracted-card .sgm-creator-id .sgm-creator-avatar{display:inline-block!important;width:14px!important;height:14px!important;min-width:14px!important;max-width:14px!important;min-height:14px!important;max-height:14px!important;aspect-ratio:1!important;flex:0 0 14px!important;position:static!important;float:none!important;margin:0!important;background-size:cover!important;background-position:center!important;vertical-align:middle!important}
+
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -1221,6 +1269,22 @@ html.sgm-mobile .sgm-entrant-table .sgm-entrant-row .fa:not(.fa-spin){font-size:
       table.classList.toggle('sgm-entrant-table',complete&&matched>0);
     }
   }
+  function detailPageLayout(){
+    root.classList.toggle('sgm-discussion-detail',/^\/discussion\//.test(location.pathname));
+    root.classList.toggle('sgm-profile-page',/^\/user\/[^/]+(?:\/|$)/.test(location.pathname));
+    if(!options.esgst)return;
+    for(const heading of qa('.page__heading[data-esgst="ge"]')){
+      if(isAd(heading))continue;
+      // ESGST swaps the inner button's class and text when cancelling or
+      // extracting. Mark the stable container, keeping the native click handler.
+      for(const child of [...heading.children]){
+        if(!child.matches('.esgst-button-container,.esgst-button'))continue;
+        if(/^(?:Extract(?: More)?|Re-Extract|Cancel)$/i.test(child.textContent.trim())){
+          child.classList.add('sgm-extractor-run');
+        }
+      }
+    }
+  }
   function discussionRows(){
     for(const row of qa('.table__row-inner-wrap')){
       if(isAd(row)||!qs(':scope > .table__column--last-comment',row))continue;
@@ -1257,7 +1321,7 @@ html.sgm-mobile .sgm-entrant-table .sgm-entrant-row .fa:not(.fa-spin){font-size:
     const row=qs('.giveaway__row-inner-wrap',outer),summary=qs('.giveaway__summary',row||outer),heading=qs('.giveaway__heading',summary||outer);
     if(!row||!summary||!heading||isAd(outer))return;
     outer.classList.add('sgm-card');
-    if(options.esgst&&outer.closest('.esgst-popup-scrollable')){
+    if(options.esgst&&(outer.closest('.esgst-popup-scrollable')||new URLSearchParams(location.search).get('esgst')==='ge')){
       outer.classList.add('sgm-extracted-card');
       const parent=outer.parentElement;
       if(parent&&parent.parentElement?.closest('.esgst-popup-scrollable')&&!isAd(parent))parent.classList.add('sgm-extracted-wrapper');
@@ -1289,7 +1353,7 @@ html.sgm-mobile .sgm-entrant-table .sgm-entrant-row .fa:not(.fa-spin){font-size:
       expand.hidden=tags.scrollHeight<=tags.clientHeight&&!tags.classList.contains('sgm-tags-expanded');
     }
     const columns=qs('.giveaway__columns:not(.esgst-giveaway-panel)',summary),links=qs('.giveaway__links',summary);
-    const creator=qs('.giveaway__username',summary),avatar=qs('.giveaway_image_avatar,.giveaway__image-avatar',row);
+    const creator=qs('.giveaway__username',summary),avatar=qs(outer.classList.contains('sgm-extracted-card')?'.giveaway_image_avatar,.giveaway__image-avatar,.featured_giveaway_image_avatar':'.giveaway_image_avatar,.giveaway__image-avatar',row);
     if(creator&&avatar&&!isAd(avatar)&&!isAd(creator)){
       avatar.classList.add('sgm-creator-avatar');
       let identity=creator.closest('.sgm-creator-id');
@@ -1628,7 +1692,7 @@ html.sgm-mobile .sgm-entrant-table .sgm-entrant-row .fa:not(.fa-spin){font-size:
       if(!arrow.hasAttribute('tabindex'))arrow.tabIndex=0;
       if(!arrow.hasAttribute('aria-expanded'))arrow.setAttribute('aria-expanded','false');
     }
-    sidebar();accountRows();entryRows();discussionRows();messageRows();updateAccount();widgets();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
+    sidebar();accountRows();entryRows();detailPageLayout();discussionRows();messageRows();updateAccount();widgets();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
     qa('.giveaway__row-outer-wrap').forEach(reconcileCard);
   }
   function schedule(){if(!scheduled&&mobile.matches){scheduled=true;requestAnimationFrame(scan);}}
@@ -1682,7 +1746,7 @@ html.sgm-mobile .sgm-entrant-table .sgm-entrant-row .fa:not(.fa-spin){font-size:
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.14]',error);
+    console.error('[SteamGifts Mobile 1.3.15]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
