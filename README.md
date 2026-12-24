@@ -2,9 +2,9 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Test version: 1.3.21** — experimental build; the latest stable version on `main` remains 1.3.13.
+**Test version: 1.3.22** — experimental build; the latest stable version on `main` remains 1.3.13.
 
-- When the ESGST giveaway popup and SteamGifts description/entry controls are enabled together, their action row can span the card width and grow without overlapping the next giveaway.
+- When the ESGST giveaway popup and SteamGifts description/entry controls are enabled together, their native and ESGST button wrappers use an explicit flex layout, with a rendered-height fallback to keep controls inside the card.
 - Mobile tooltip bubbles are hidden by default; enable **Show tooltips** in Mobile settings to restore them. Native giveaway entry behavior and description controls are unchanged.
 
 ## Test changes
@@ -27,7 +27,7 @@ A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) e
 - Full-width discussion headings, a compact themed user profile and extractor toolbar / artwork / avatar alignment.
 - Responsive ESGST popup actions, settings popouts, extracted giveaway cards and entry statistics.
 - Best-effort restoration of the previous native browser zoom on Back/Forward without permanently limiting pinch-to-zoom.
-- Version 1.3.15 was tested on mobile by the project owner. Version 1.3.21 addresses mobile feedback and needs live browser/add-on verification. The ended-giveaway notification appearance was confirmed by the project owner.
+- Version 1.3.15 was tested on mobile by the project owner. Version 1.3.22 addresses mobile feedback and needs live browser/add-on verification. The ended-giveaway notification appearance was confirmed by the project owner.
 
 ## Features
 
