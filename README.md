@@ -2,14 +2,14 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Test version: 1.3.25** — experimental build; the latest stable version on `main` remains 1.3.13.
+**Current version: 1.3.25**
 
 - ESGST's Unhide Giveaway Button uses the same final action slot as the native Hide button, with no placeholder when neither is available.
 - The ESGST Entered Game Highlighter star and count appear before game titles.
 - When the ESGST giveaway popup and SteamGifts description/entry controls are enabled together, their action controls share one horizontal row, with a rendered-height fallback to keep controls inside the card.
 - Mobile tooltip bubbles are hidden by default; enable **Show tooltips** in Mobile settings to restore them. Native giveaway entry behavior and description controls are unchanged.
 
-## Test changes
+## Changes since 1.3.13
 
 - Theme inbox context, unread envelope, nested replies, and Mark as Read; make message actions easier to tap.
 - Increase formatting toolbar contrast and touch targets while retaining native ESGST actions and settings.
@@ -29,11 +29,11 @@ A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) e
 - Full-width discussion headings, a compact themed user profile and extractor toolbar / artwork / avatar alignment.
 - Responsive ESGST popup actions, settings popouts, extracted giveaway cards and entry statistics.
 - Best-effort restoration of the previous native browser zoom on Back/Forward without permanently limiting pinch-to-zoom.
-- Version 1.3.15 was tested on mobile by the project owner. Version 1.3.25 addresses mobile feedback and needs live browser/add-on verification. The ended-giveaway notification appearance was confirmed by the project owner.
+- The project owner tested earlier builds on mobile and confirmed the ended-giveaway notification. The current version includes subsequent fixes; compatibility with all browser and add-on combinations has not been verified.
 
 ## Features
 
-- Manually switch between the original and mobile layouts using the screen or phone icon.
+- Manually switch between original and mobile layouts using the screen icon in the navigation drawer or the floating mobile-view button.
 - Light and black themes, a compact header, and a slide-out navigation menu.
 - Responsive giveaway cards, detail pages, and Won, Created and Entered pages.
 - Larger touch targets, aligned giveaway restriction icons and native entry/leave actions.
@@ -48,9 +48,9 @@ A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) e
 ## Installation
 
 1. Install a compatible userscript manager, such as Tampermonkey or Violentmonkey, in your browser.
-2. Open the [userscript installation link](https://raw.githubusercontent.com/enigma9q/SteamGifts-Mobile/test-1.3.14/SteamGifts-Mobile.user.js).
+2. Open the [userscript installation link](https://raw.githubusercontent.com/enigma9q/SteamGifts-Mobile/main/SteamGifts-Mobile.user.js).
 3. Confirm installation in your userscript manager.
-4. Visit SteamGifts. Open the gear icon to customize the layout.
+4. Visit SteamGifts. Open the navigation menu and select its gear icon to customize the layout.
 
 If the mobile layout is disabled, use the floating phone button in the top-left corner to enable it again.
 
