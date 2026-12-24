@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.17
+// @version      1.3.18
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -986,6 +986,47 @@ html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page_
   display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
 
+
+/* 1.3.18: three native notification mirrors and drawer-only layout controls. */
+html.sgm-mobile #sgm-bar .sgm-notification-button{
+ position:relative;width:var(--sgm-header-button)!important;min-width:var(--sgm-header-button)!important;height:var(--sgm-header-button)!important;min-height:var(--sgm-header-button)!important;flex:0 0 var(--sgm-header-button)!important;
+ display:grid!important;place-items:center;box-sizing:border-box;padding:4px!important;text-decoration:none;background:#ffffff18;color:#fff;border:1px solid #ffffff30;border-radius:8px;
+}
+html.sgm-mobile #sgm-bar .sgm-notification-button>.fa{font-size:clamp(22px,6.6vw,29px)!important;line-height:1!important;display:block!important;margin:0!important}
+html.sgm-mobile #sgm-bar #sgm-created-button .sgm-message-badge{background:#b75417;color:#fff}
+html.sgm-mobile #sgm-bar #sgm-won-button .sgm-message-badge{background:#a47418;color:#fff}
+html.sgm-mobile #sgm-bar #sgm-won-button.sgm-notification-delivered .sgm-message-badge{background:#237748;color:#fff}
+html.sgm-mobile #sgm-drawer-heading{gap:6px;justify-content:flex-start!important}
+html.sgm-mobile #sgm-drawer-heading>strong{flex:1 1 auto;min-width:0}
+html.sgm-mobile #sgm-drawer-heading>button{display:grid!important;place-items:center;min-height:44px!important;height:44px!important;width:44px!important;min-width:44px!important;flex:0 0 44px!important;border-radius:8px}
+html.sgm-mobile #sgm-drawer-heading>#sgm-mode-toggle{font-size:24px!important;padding:4px!important;line-height:1!important}
+
+/* Native giveaway notifications (also when ESGST wraps the same dialogs).
+   Keep the image, text, gift links and original close handlers. No display
+   or visibility override, and no fabricated notification. */
+html.sgm-mobile :is(.popup--gift-received,.popup--gift-sent){
+ width:min(440px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;min-width:0!important;max-height:calc(100dvh - 24px)!important;height:auto!important;box-sizing:border-box!important;overflow:auto!important;overscroll-behavior:contain;
+ background:var(--sgm-card)!important;color:var(--sgm-ink)!important;border:1px solid var(--sgm-border)!important;border-radius:12px!important;text-shadow:none!important;padding:16px!important;font-size:max(15px,var(--sgm-g-text))!important;line-height:1.5!important;overflow-wrap:anywhere!important;
+}
+html.sgm-mobile :is(.popup--gift-received,.popup--gift-sent):not(.esgst-popup){position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;z-index:10025!important}
+html.sgm-mobile :is(.popup--gift-received,.popup--gift-sent) :is(.popup__heading,.popup__description,.popup__content,.popup__actions,.popup__buttons){max-width:100%!important;min-width:0!important;box-sizing:border-box!important;white-space:normal!important;color:var(--sgm-ink)!important;text-shadow:none!important;background-color:transparent!important}
+html.sgm-mobile :is(.popup--gift-received,.popup--gift-sent) img{max-width:100%!important;height:auto!important;object-fit:contain}
+html.sgm-mobile :is(.popup--gift-received,.popup--gift-sent) a[href]:not(.form__submit-button):not(.b-close){color:var(--sgm-link)!important;overflow-wrap:anywhere}
+html.sgm-mobile :is(.popup--gift-received,.popup--gift-sent) :is(.b-close,.popup__close,.form__saving-button,.form__submit-button){max-width:100%!important;min-height:44px!important;box-sizing:border-box!important;white-space:normal!important;border-radius:7px!important;text-shadow:none!important}
+html.sgm-mobile :is(.popup--gift-received,.popup--gift-sent) :is(.form__submit-button,.form__saving-button){padding:8px 12px!important;font-size:inherit!important}
+html.sgm-mobile :is(.popup--gift-received,.popup--gift-sent) .form__saving-button{background:var(--sgm-panel)!important;border:1px solid var(--sgm-border)!important;color:var(--sgm-link)!important}
+
+/* Loading detected from the actual Cancel label/progress UI as well as
+   ESGST classes. Hide the whole provisional action area except external
+   links; this covers unknown/legacy entry controls and icon-only buttons. */
+html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap .sgm-enter-actions > :not(.esgst-gp-button):not(:has(.esgst-gp-button)),
+html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap :is(.esgst-elgb-button,[data-draggable-id="elgb"],.sgm-enter-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave):not(.esgst-gp-button):not(:has(.esgst-gp-button)),
+html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap .giveaway__quick-entry-btn:not(.giveaway__quick-entry-btn--description):not(:has(.fa-align-left)),
+html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap :is(button,a,[role="button"],.esgst-button):is([title*="enter giveaway" i],[aria-label="Enter giveaway" i],[title*="leave giveaway" i],[aria-label="Leave giveaway" i]):not(.esgst-gp-button),
+html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap .sgm-enter-actions :is(a,button,div,[role="button"]):has(>.fa-plus-circle,>.fa-minus-circle):not(.esgst-gp-button):not(:has(.esgst-gp-button)){
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -1004,23 +1045,39 @@ html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page_
     }
     groupLabelEdits.clear();
   }
-  function restore(){restoreOwnership();restoreGroupLabels();for(const [node,marker] of [...moved].reverse()){if(marker.parentNode)marker.replaceWith(node);}moved.clear();qa('.sgm-generated').forEach(e=>e.remove());qa(' .sgm-card,.sgm-extracted-ended,.sgm-enter-button,.sgm-enter-active,.sgm-creator-avatar,.sgm-art,.sgm-points,.sgm-copies,.sgm-date,.sgm-creator,.sgm-restriction,.sgm-description-control').forEach(e=>e.classList.remove('sgm-extracted-ended','sgm-card','sgm-enter-button','sgm-enter-active','sgm-creator-avatar','sgm-art','sgm-points','sgm-copies','sgm-date','sgm-creator','sgm-restriction','sgm-description-control'));}
+  function restore(){qa('.sgm-extractor-loading').forEach(n=>n.classList.remove('sgm-extractor-loading'));restoreOwnership();restoreGroupLabels();for(const [node,marker] of [...moved].reverse()){if(marker.parentNode)marker.replaceWith(node);}moved.clear();qa('.sgm-generated').forEach(e=>e.remove());qa(' .sgm-card,.sgm-extracted-ended,.sgm-enter-button,.sgm-enter-active,.sgm-creator-avatar,.sgm-art,.sgm-points,.sgm-copies,.sgm-date,.sgm-creator,.sgm-restriction,.sgm-description-control').forEach(e=>e.classList.remove('sgm-extracted-ended','sgm-card','sgm-enter-button','sgm-enter-active','sgm-creator-avatar','sgm-art','sgm-points','sgm-copies','sgm-date','sgm-creator','sgm-restriction','sgm-description-control'));}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(options));}catch{}apply();}
   const bar=el('div','sgm-ui');bar.id='sgm-bar';
   const hamburger=button('Open navigation','☰'), brand=el('a','sgm-brand','SteamGifts');brand.href='/';
   const account=el('span');account.id='sgm-account';
   const accountPoints=el('strong','sgm-account-points'),accountLevel=el('span','sgm-account-level');
   account.append(accountPoints,accountLevel);
-  const messages=el('a','sgm-btn');messages.id='sgm-messages-button';messages.href='/messages';messages.setAttribute('aria-label','Messages');messages.title='Messages';
-  const messageBadge=el('span','sgm-message-badge');messageBadge.hidden=true;
-  messages.append(el('i','fa fa-envelope-o'),messageBadge);
+  // Mirror the site's three independent notification containers. The real
+  // links and counters stay in the native header for SteamGifts and ESGST.
+  const notificationSpecs=[
+    {id:'messages',label:'Messages',nativeTitle:'Messages',path:'/messages',icon:'fa-envelope-o'},
+    {id:'created',label:'Your ended giveaways',nativeTitle:'Giveaways Created',path:'/giveaways/created',icon:'fa-gift'},
+    {id:'won',label:'Won giveaways',nativeTitle:'Giveaways Won',path:'/giveaways/won',icon:'fa-trophy'}
+  ];
+  for(const spec of notificationSpecs){
+    const link=el('a','sgm-btn sgm-notification-button'),badge=el('span','sgm-message-badge');
+    link.id='sgm-'+spec.id+'-button';link.href=spec.path;link.title=spec.label;link.setAttribute('aria-label',spec.label);
+    badge.hidden=true;link.append(el('i','fa '+spec.icon),badge);
+    spec.link=link;spec.badge=badge;spec.native=null;
+    // Keep an ordinary href (including modified clicks), but allow native
+    // notification handlers to run for a regular click, including popups.
+    link.addEventListener('click',event=>{
+      if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!spec.native?.isConnected)return;
+      event.preventDefault();spec.native.click();
+    });
+  }
+  const [messages,createdNotification,wonNotification]=notificationSpecs.map(spec=>spec.link);
   const settingsBtn=button('Mobile layout settings','⚙'), themeBtn=button('Switch light or black theme','☀');
   const modeBtn=button('Switch to desktop view','');modeBtn.id='sgm-mode-toggle';modeBtn.append(el('i','fa fa-desktop'));
-  const modeGroup=el('div','sgm-mode-group');modeGroup.append(modeBtn);
   const activateBtn=button('Activate mobile layout','📲');activateBtn.id='sgm-activate';activateBtn.title='Activate mobile layout';document.body.append(activateBtn);
   settingsBtn.id='sgm-settings-button';themeBtn.id='sgm-theme-button';
   const brandGroup=el('div','sgm-brand-group');brandGroup.append(brand,account);
-  bar.append(hamburger,brandGroup,messages,modeGroup,settingsBtn,themeBtn);
+  bar.append(hamburger,brandGroup,messages,createdNotification,wonNotification,themeBtn);
   (nativeHeader||document.body.firstChild).before(bar);
   const backdrop=el('div','sgm-ui');backdrop.id='sgm-backdrop';backdrop.hidden=true;document.body.append(backdrop);
   let drawerHeading;
@@ -1028,10 +1085,10 @@ html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page_
     if(!nativeHeader)return;
     root.classList.toggle('sgm-drawer-open',open);backdrop.hidden=!open;
     hamburger.setAttribute('aria-expanded',String(open));
-    if(open){nativeHeader.scrollTop=0;drawerHeading?.querySelector('button')?.focus({preventScroll:true});}else hamburger.focus({preventScroll:true});
+    if(open){nativeHeader.scrollTop=0;drawerHeading?.querySelector('#sgm-drawer-close')?.focus({preventScroll:true});}else hamburger.focus({preventScroll:true});
   }
   if(nativeHeader){
-    drawerHeading=el('div','sgm-ui');drawerHeading.id='sgm-drawer-heading';const heading=el('strong','','Menu'), close=button('Close navigation','×');close.onclick=()=>drawer(false);drawerHeading.append(heading,close);nativeHeader.prepend(drawerHeading);
+    drawerHeading=el('div','sgm-ui');drawerHeading.id='sgm-drawer-heading';const heading=el('strong','','Menu'), close=button('Close navigation','×');close.id='sgm-drawer-close';close.onclick=()=>drawer(false);drawerHeading.append(heading,modeBtn,settingsBtn,close);nativeHeader.prepend(drawerHeading);
     for(const arrow of qa('.nav__button--is-dropdown-arrow',nativeNav||nativeHeader)){
       arrow.tabIndex=0;arrow.setAttribute('role','button');arrow.setAttribute('aria-expanded','false');
 
@@ -1090,6 +1147,7 @@ html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page_
       }
     }
   }
+  if(!nativeHeader){bar.append(modeBtn,settingsBtn);}
   hamburger.onclick=()=>drawer(!root.classList.contains('sgm-drawer-open'));backdrop.onclick=()=>drawer(false);
   themeBtn.onclick=()=>{options.theme=options.theme==='black'?'light':'black';save();};
   modeBtn.onclick=activateBtn.onclick=()=>{
@@ -1110,20 +1168,34 @@ html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page_
     const points=s?s[1]:'',level=s?' · Lv '+s[2]:'';
     if(accountPoints.textContent!==points)accountPoints.textContent=points;
     if(accountLevel.textContent!==level)accountLevel.textContent=level;
-    const nativeMessage=qa('a[href]',nativeNav).find(n=>{try{return new URL(n.href,location.href).pathname.replace(/\/$/,'')==='/messages';}catch{return false;}});
-    const counter=nativeMessage?.closest('.nav__button-container')?.querySelector('.nav__notification');
-    const count=counter&&!counter.matches('.is-hidden,.esgst-hidden,.hide,[hidden]')?Number(counter.textContent.replace(/,/g,'').trim()):0;
-    const unread=Number.isFinite(count)&&count>0?count:0;
-    const badgeText=unread>99?'99+':String(unread);
-    if(messageBadge.textContent!==badgeText)messageBadge.textContent=badgeText;
-    messageBadge.hidden=!unread;
-    const label=unread?'Messages — '+unread+' unread':'Messages';
-    messages.title=label;messages.setAttribute('aria-label',label);
-    if(nativeMessage)messages.href=nativeMessage.href;
+    const nativeButtons=qa('.nav__button-container--notification > .nav__button',nativeNav);
+    for(const spec of notificationSpecs){
+      // Prefer the actual notification (not a similarly named drawer link).
+      const titleMatches=n=>[n.title,n.getAttribute('aria-label')].some(t=>t?.trim().toLowerCase()===spec.nativeTitle.toLowerCase());
+      const pathMatches=n=>{try{return new URL(n.href,location.href).pathname.replace(/\/$/,'')===spec.path;}catch{return false;}};
+      const native=nativeButtons.find(titleMatches)||nativeButtons.find(pathMatches)||qa('a.nav__button[href]',nativeNav).find(pathMatches);
+      const counter=native?.closest('.nav__button-container')?.querySelector('.nav__notification');
+      const count=counter&&!counter.matches('.is-hidden,.esgst-hidden,.hide,[hidden]')?Number(counter.textContent.replace(/,/g,'').trim()):0;
+      const unread=Number.isFinite(count)&&count>0?count:0;
+      const badgeText=unread>99?'99+':String(unread);
+      if(spec.badge.textContent!==badgeText)spec.badge.textContent=badgeText;
+      spec.badge.hidden=!unread;
+      const delivered=spec.id==='won'&&unread>0&&!!counter?.classList.contains('fade_infinite');
+      spec.link.classList.toggle('sgm-notification-delivered',delivered);
+      const label=unread?spec.label+' — '+unread+' notification'+(unread===1?'':'s')+(delivered?' (gift delivered)':''):spec.label;
+      spec.link.title=label;spec.link.setAttribute('aria-label',label);
+      // Proxy the original button even when it opens a native dialog rather
+      // than navigating. Do not copy javascript: links or fragment actions.
+      spec.native=native||null;
+      const raw=native?.getAttribute('href');
+      let href=spec.path;
+      if(raw&&raw!=='#')try{const url=new URL(raw,location.href);if(url.origin===location.origin&&/^https?:$/.test(url.protocol)&&!url.hash)href=url.href;}catch{}
+      if(spec.link.getAttribute('href')!==href)spec.link.setAttribute('href',href);
+    }
   }
   const modal=el('div','sgm-ui sgm-settings-modal');modal.hidden=true;
   const dialog=el('section','sgm-settings-dialog');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Mobile layout settings');modal.append(dialog);document.body.append(modal);
-  function closeSettings(){modal.hidden=true;settingsBtn.focus();}
+  function closeSettings(){modal.hidden=true;(root.classList.contains('sgm-drawer-open')||!nativeHeader?settingsBtn:hamburger).focus({preventScroll:true});}
   function showSettings(){
     dialog.replaceChildren();const h=el('div','sgm-settings-title','Mobile layout settings'),x=button('Close settings','×');x.onclick=closeSettings;h.append(x);dialog.append(h);
     function setting(key,label,help,min,max){
@@ -1351,6 +1423,25 @@ html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page_
       }
       table.classList.toggle('sgm-entrant-table',complete&&matched>0);
     }
+  }
+  function extractorState(){
+    if(!options.esgst||!mobile.matches)return;
+    const scopes=new Set();
+    for(const heading of qa('.page__heading,.esgst-page-heading')){
+      const label=qs('.page__heading__breadcrumbs',heading)?.textContent.trim()||'';
+      if(heading.dataset.esgst!=='ge'&&!/\b(?:extract giveaways|giveaway extractor)\b/i.test(label))continue;
+      const scope=heading.closest('.esgst-popup,[data-esgst-popup="true"],.esgst-popup-layer');
+      if(!scope||isAd(heading))continue;
+      scopes.add(scope);
+      const visible=n=>!n.closest('.hide,.is-hidden,.esgst-hidden,[hidden]')&&n.style.display!=='none';
+      // Some installed ESGST versions use other classes for Cancel. The
+      // exact visible label is the primary signal, not the button color.
+      const controls=[...heading.children,...qa('.esgst-button,.esgst-button-container,button,[role="button"],.sidebar__error',heading)];
+      const cancel=controls.some(n=>visible(n)&&/^Cancel$/i.test(n.textContent.trim()));
+      const progress=qa('.esgst-notification-bar,.notification',scope).some(n=>visible(n)&&/giveaways? extracted/i.test(n.textContent)&&!!qs('.fa-spin,.fa-circle-o-notch',n));
+      scope.classList.toggle('sgm-extractor-loading',cancel||progress);
+    }
+    for(const scope of qa('.sgm-extractor-loading'))if(!scopes.has(scope))scope.classList.remove('sgm-extractor-loading');
   }
   function detailPageLayout(){
     root.classList.toggle('sgm-discussion-detail',/^\/discussion\//.test(location.pathname));
@@ -1636,6 +1727,7 @@ html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page_
   const viewerObserver=new MutationObserver(records=>{
     if(!mobile.matches)return;
     if(records.some(r=>r.target.nodeType===1&&(r.target.matches?.('.lightbox')||r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches?.('.lightbox')||n.querySelector?.('.lightbox'))))))syncViewers();
+    if(options.esgst&&records.some(r=>r.target.nodeType===1&&r.target.closest?.('.page__heading[data-esgst="ge"],.esgst-popup-description,[data-esgst-popup="true"]')&&r.type==='attributes'))extractorState();
   });
   function widgets(){
     for(const h of qa('.block_header')){
@@ -1787,6 +1879,7 @@ html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page_
       if(!arrow.hasAttribute('aria-expanded'))arrow.setAttribute('aria-expanded','false');
     }
     sidebar();accountRows();entryRows();detailPageLayout();discussionRows();messageRows();updateAccount();widgets();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
+    extractorState();
     qa('.giveaway__row-outer-wrap').forEach(reconcileCard);
     syncOwnership();
   }
@@ -1841,7 +1934,7 @@ html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page_
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.17]',error);
+    console.error('[SteamGifts Mobile 1.3.18]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
