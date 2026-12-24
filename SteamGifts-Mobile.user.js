@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.18
+// @version      1.3.19
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -759,6 +759,7 @@ html.sgm-mobile.sgm-messages .comment__actions{align-items:center!important;gap:
 html.sgm-mobile.sgm-messages .comment__actions :is(a,div,span){font-size:inherit!important;line-height:inherit!important;min-height:0!important;margin:0!important}
 html.sgm-mobile.sgm-messages .sgm-message-context{background:var(--sgm-panel)!important;color:var(--sgm-ink)!important;border:1px solid var(--sgm-border)!important;border-radius:7px!important;padding:9px!important;margin:8px 0!important;font-size:var(--sgm-m-text)!important;line-height:1.45!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
 html.sgm-mobile.sgm-messages .sgm-message-context :is(a,p,div,span){font-size:inherit!important;line-height:inherit!important;color:inherit!important}
+html.sgm-mobile.sgm-black.sgm-messages .sgm-message-mark-read{background:var(--sgm-enter)!important;background-image:none!important;border:1px solid var(--sgm-enter-ink)!important;color:var(--sgm-enter-ink)!important;border-radius:8px!important;text-shadow:none!important;box-shadow:none!important}
 html.sgm-mobile.sgm-messages .sgm-message-context a{color:var(--sgm-link)!important;font-weight:650!important}
 .sgm-mobile .sgm-message-preview-context{background:var(--sgm-panel);border:1px solid var(--sgm-border);padding:8px;border-radius:7px;font-size:var(--sgm-m-text);line-height:1.45;color:var(--sgm-ink)}
 .sgm-mobile .sgm-message-preview-context strong,.sgm-mobile .sgm-message-preview-body strong{color:var(--sgm-link)}
@@ -1026,6 +1027,64 @@ html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap :is(b
 html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap .sgm-enter-actions :is(a,button,div,[role="button"]):has(>.fa-plus-circle,>.fa-minus-circle):not(.esgst-gp-button):not(:has(.esgst-gp-button)){
  display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
+
+
+/* 1.3.19: inbox thread styling, formatting controls, and winner actions.
+   Use native markup and leave the original links/buttons and state intact. */
+html.sgm-mobile.sgm-messages .sgm-message-context{background:var(--sgm-panel)!important;background-image:none!important;color:var(--sgm-ink)!important;border:1px solid var(--sgm-border)!important;border-radius:8px!important;box-shadow:none!important;text-shadow:none!important;line-height:1.45!important;padding:10px!important}
+html.sgm-mobile.sgm-messages .sgm-message-context a{color:var(--sgm-link)!important;font-size:inherit!important;font-weight:650!important}
+html.sgm-mobile.sgm-messages :is(.comment,.comment__children,.comment__parent,.comment__child){background-image:none!important;text-shadow:none!important;box-shadow:none!important}
+html.sgm-mobile.sgm-messages :is(.comment,.comment__parent,.comment__children){background-color:transparent!important}
+html.sgm-mobile.sgm-messages .comment__children{margin-left:7px!important;padding-left:4px!important;border-left:1px solid var(--sgm-border)!important}
+html.sgm-mobile.sgm-messages .comment__child{background:var(--sgm-card)!important;border:1px solid var(--sgm-border)!important;border-left:2px solid var(--sgm-link)!important;border-radius:9px!important;margin:6px 0!important;padding:7px!important}
+html.sgm-mobile.sgm-messages :is(.comment__parent,.comment__child){gap:6px!important}
+html.sgm-mobile.sgm-messages :is(.comment__parent,.comment__child)>.global__image-outer-wrap{background:var(--sgm-panel)!important;background-image:none!important;border:1px solid var(--sgm-border)!important;box-shadow:none!important;padding:3px!important}
+html.sgm-mobile.sgm-messages .comment__envelope{flex:0 0 34px!important;min-width:34px!important;width:34px!important;min-height:44px!important;height:44px!important;box-sizing:border-box!important;background:var(--sgm-panel)!important;background-image:none!important;border:1px solid var(--sgm-border)!important;border-radius:7px!important;color:var(--sgm-link)!important;text-shadow:none!important;box-shadow:none!important;padding:4px!important;text-align:center!important}
+html.sgm-mobile.sgm-messages .comment__envelope .fa{color:var(--sgm-link)!important;font-size:calc(var(--sgm-m-icon)*.85)!important}
+html.sgm-mobile.sgm-messages .comment__summary{background:var(--sgm-card)!important;background-image:none!important;box-shadow:none!important}
+html.sgm-mobile.sgm-messages .comment__username--op{background:var(--sgm-panel)!important;border:1px solid var(--sgm-border)!important;border-radius:5px!important;padding:2px 5px!important;color:var(--sgm-link)!important;text-shadow:none!important}
+html.sgm-mobile.sgm-messages .comment__actions :is(.comment__actions__button,a,button):not(.is-hidden):not(.esgst-hidden):not([hidden]){min-height:36px!important;display:inline-flex!important;align-items:center!important;color:var(--sgm-link)!important;padding:2px 4px!important}
+html.sgm-mobile.sgm-messages .comment__actions :is(.js__comment-delete,.js__comment-undelete){color:var(--sgm-muted)!important}
+html.sgm-mobile.sgm-messages .comment__edit-state textarea,html.sgm-mobile.sgm-messages .comment--submit textarea{background:var(--sgm-panel)!important;color:var(--sgm-ink)!important;border:1px solid var(--sgm-border)!important;border-radius:7px!important}
+
+/* ESGST's default toolbar dims the entire button to 50% opacity. */
+html.sgm-mobile.sgm-esgst .esgst-cfh-panel{display:flex;flex-wrap:wrap;gap:4px;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;background:var(--sgm-card)!important;padding:3px 0!important}
+html.sgm-mobile.sgm-esgst .esgst-cfh-panel>:not(.is-hidden):not(.esgst-hidden):not(.hide):not([hidden]){
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:38px!important;min-height:40px!important;padding:5px 7px!important;margin:0!important;box-sizing:border-box!important;border-radius:7px!important;
+ background:var(--sgm-esgst-control)!important;background-image:none!important;color:var(--sgm-esgst-control-ink)!important;border:1px solid var(--sgm-esgst-control-border)!important;opacity:1!important;box-shadow:none!important;text-shadow:none!important;cursor:pointer;
+}
+html.sgm-mobile.sgm-esgst .esgst-cfh-panel>:not(.esgst-faded)>.fa:not(.esgst-faded):not(.is-disabled){color:var(--sgm-esgst-control-ink)!important;opacity:1!important;text-shadow:none!important}
+html.sgm-mobile.sgm-esgst .esgst-cfh-panel>:is(.is-disabled,.esgst-faded,[aria-disabled="true"]),html.sgm-mobile.sgm-esgst .esgst-cfh-panel>.esgst-faded .fa,html.sgm-mobile.sgm-esgst .esgst-cfh-panel>.fa.esgst-faded,html.sgm-mobile.sgm-esgst .esgst-cfh-panel>*>.fa.esgst-faded{opacity:.55!important}
+html.sgm-mobile.sgm-esgst .esgst-cfh-panel>:is(:active,.is-selected,.esgst-selected,[aria-pressed="true"]){background:var(--sgm-esgst-control-selected)!important;border-color:var(--sgm-esgst-control-selected-border)!important}
+html.sgm-mobile.sgm-esgst .esgst-cfh-panel>*:focus-visible{outline:2px solid var(--sgm-esgst-control-ink)!important;outline-offset:2px}
+
+/* Winners / send-key screen: semantic roles from actual table headers. */
+html.sgm-mobile .sgm-winner-table>.table__heading:not(:has(a,button,[role="button"],.esgst-ts-button,.esgst-ts-sort)){display:none!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-card{background:var(--sgm-card)!important;border:1px solid var(--sgm-border)!important;border-radius:10px!important;margin:8px 0!important;overflow:hidden}
+html.sgm-mobile .sgm-winner-table .sgm-winner-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start!important;min-width:0!important;padding:12px!important;background:var(--sgm-card)!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-row>*{width:auto!important;max-width:100%!important;min-width:0!important;height:auto!important;float:none!important;white-space:normal!important;overflow-wrap:anywhere!important;box-sizing:border-box!important;text-align:left!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-name{grid-column:1/-1;grid-row:1;align-self:center;line-height:1.45!important;font-size:var(--sgm-g-text)!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-row:has(>.sgm-winner-avatar)>.sgm-winner-name{padding-left:54px!important;min-height:44px!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-name .table__column__heading,html.sgm-mobile .sgm-winner-table a.sgm-winner-name{font-size:var(--sgm-g-text)!important;font-weight:700!important;color:var(--sgm-link)!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-name :is(a,div,span){max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-avatar{grid-column:1;grid-row:1;z-index:1;align-self:start;justify-self:start}
+html.sgm-mobile .sgm-winner-table .sgm-winner-avatar:is(.table_image_avatar),html.sgm-mobile .sgm-winner-table .sgm-winner-avatar .table_image_avatar{width:44px!important;height:44px!important;min-width:44px!important;border-radius:6px!important;background-size:cover!important}
+html.sgm-mobile .sgm-winner-table :is(.sgm-winner-keys,.sgm-winner-sent,.sgm-winner-received){background:var(--sgm-panel)!important;border:1px solid var(--sgm-border)!important;border-radius:8px!important;padding:9px!important;font-size:var(--sgm-g-text)!important;line-height:1.5!important;color:var(--sgm-ink)!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-keys{grid-column:1/-1;grid-row:2;display:block!important;overflow-wrap:anywhere!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-sent{grid-column:1;grid-row:3}
+html.sgm-mobile .sgm-winner-table .sgm-winner-received{grid-column:2;grid-row:3}
+html.sgm-mobile .sgm-winner-table :is(.sgm-winner-keys,.sgm-winner-sent,.sgm-winner-received)::before{display:block;color:var(--sgm-muted);font-size:calc(var(--sgm-g-text)*.82);font-weight:650;line-height:1.3;margin-bottom:5px}
+html.sgm-mobile .sgm-winner-table .sgm-winner-keys::before{content:"Key"}
+html.sgm-mobile .sgm-winner-table .sgm-winner-sent::before{content:"Sent"}
+html.sgm-mobile .sgm-winner-table .sgm-winner-received::before{content:"Received"}
+html.sgm-mobile .sgm-winner-table :is(.sgm-winner-keys,.sgm-winner-sent,.sgm-winner-received)>*{max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-keys :is(input:not([type="hidden"]),textarea){width:100%!important;min-height:44px!important;box-sizing:border-box!important;padding:8px!important;background:var(--sgm-card)!important;color:var(--sgm-ink)!important;border:1px solid var(--sgm-border)!important;border-radius:6px!important;font-size:16px!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-action:not(.is-hidden):not(.esgst-hidden):not(.hide):not([hidden]){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:44px!important;max-width:100%!important;box-sizing:border-box!important;margin:4px 4px 0 0!important;padding:7px 10px!important;border-radius:7px!important;border:1px solid var(--sgm-border)!important;background:var(--sgm-card)!important;color:var(--sgm-link)!important;font-weight:650!important;text-shadow:none!important;white-space:normal!important;text-align:center!important;cursor:pointer}
+html.sgm-mobile .sgm-winner-table .sgm-winner-action.sgm-winner-send:not(.is-hidden):not(.esgst-hidden):not(.hide):not([hidden]){display:flex!important;width:100%!important;margin:0!important;background:var(--sgm-enter)!important;color:var(--sgm-enter-ink)!important;border-color:var(--sgm-enter-ink)!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-action .sgm-winner-action:not(.is-hidden):not(.esgst-hidden):not(.hide):not([hidden]){border:0!important;background:transparent!important;padding:0!important;margin:0!important;color:inherit!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-delete:not(.is-hidden):not(.esgst-hidden):not(.hide):not([hidden]){color:#ae3c45!important}
+html.sgm-mobile.sgm-black .sgm-winner-table .sgm-winner-delete:not(.is-hidden):not(.esgst-hidden):not(.hide):not([hidden]){color:#ef9094!important}
+html.sgm-mobile .sgm-winner-table .sgm-winner-row .fa:not(.fa-spin){font-size:clamp(16px,var(--sgm-d-icon),24px)!important}
 
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
@@ -1424,6 +1483,46 @@ html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap .sgm-
       table.classList.toggle('sgm-entrant-table',complete&&matched>0);
     }
   }
+  // Winner rows have four native header roles (User, Key, Sent, Received).
+  // Apply presentation classes only; never move, read, copy or submit keys.
+  function winnerRows(){
+    if(!/^\/giveaway\/[^/]+\/[^/]+\/winners\/?$/.test(location.pathname))return;
+    for(const table of qa('.table')){
+      const head=qs(':scope > .table__heading',table);
+      if(!head||isAd(table))continue;
+      const headers=[...head.children].map(c=>c.textContent.trim().toLowerCase().replace(/\s+/g,' '));
+      const roles={key:'keys',keys:'keys',sent:'sent',received:'received'};
+      if(headers[0]!=='user'||headers.length!==4||!headers.slice(1).every(h=>roles[h])||new Set(headers.slice(1).map(h=>roles[h])).size!==3)continue;
+      let complete=true,matched=0;
+      for(const row of qa('.table__row-inner-wrap',table)){
+        if(row.closest('.table')!==table||isAd(row))continue;
+        const cols=[...row.children];
+        const name=cols.find(c=>c.matches('a.table__column__heading[href*="/user/"]')||qs('a.table__column__heading[href*="/user/"]',c))||
+          cols.find(c=>c.matches('.table__column--width-fill')&&qs('.table__column__heading',c));
+        const art=cols.find(c=>c.matches('.table_image_avatar')||qs('.table_image_avatar',c));
+        const cells=cols.filter(c=>c!==name&&c!==art);
+        if(!name||cells.length!==headers.length-1){complete=false;continue;}
+        row.classList.add('sgm-winner-row');row.parentElement?.classList.add('sgm-winner-card');
+        name.classList.add('sgm-winner-name');if(art&&art!==name)art.classList.add('sgm-winner-avatar');
+        cells.forEach((c,i)=>{
+          const role=roles[headers[i+1]];
+          c.classList.add('sgm-winner-'+role);
+          if(role==='keys'||role==='sent'){
+            // Style the actual control without proxy clicks or touching its data.
+            for(const n of qa('a,button,[role="button"],.table__column__secondary-link,.table__gift-not-sent',c)){
+              const text=(n.textContent||'').trim();
+              if(/^(?:Modify|Delete|Send Key|Save|Cancel)$/i.test(text)){
+                n.classList.add('sgm-winner-action');
+                n.classList.toggle('sgm-winner-send',/^Send Key$/i.test(text));
+                n.classList.toggle('sgm-winner-delete',/^Delete$/i.test(text));
+              }
+            }
+          }
+        });matched++;
+      }
+      table.classList.toggle('sgm-winner-table',complete&&matched>0);
+    }
+  }
   function extractorState(){
     if(!options.esgst||!mobile.matches)return;
     const scopes=new Set();
@@ -1478,11 +1577,18 @@ html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap .sgm-
   }
   function messageRows(){
     if(!/^\/messages(?:\/|$)/.test(location.pathname))return;
+    const contextLink='a[href*="/discussion/"],a[href*="/giveaway/"],a[href*="/go/comment/"]';
+    for(const n of qa('.form__submit-button,.sidebar__entry-insert,.esgst-button,button,a')){
+      if(/^Mark as Read$/i.test(n.textContent.trim())&&!isAd(n))n.classList.add('sgm-message-mark-read');
+    }
     for(const comment of qa('.comment')){
       if(isAd(comment))continue;
-      const prev=comment.previousElementSibling;
-      if(prev&&!prev.matches('.comment,.table,.page__heading')&&!isAd(prev)&&qs('a[href*="/discussion/"],a[href*="/giveaway/"]',prev)){
-        prev.classList.add('sgm-message-context');
+      const inner=qs(':scope > .comment__parent',comment);
+      // The inbox heading can be a sibling of the comment or a child just
+      // before its parent row (depending on the native/ESGST inbox layout).
+      for(const prev of [comment.previousElementSibling,inner?.previousElementSibling]){
+        if(!prev||prev.matches('.comment,.table,.page__heading,.comment__parent,.comment__child,.comment__children')||isAd(prev)||qs('.comment__summary,.comment__parent,.comment__child',prev))continue;
+        if(prev.matches(contextLink)||qs(contextLink,prev))prev.classList.add('sgm-message-context');
       }
     }
   }
@@ -1878,7 +1984,7 @@ html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap .sgm-
       if(!arrow.hasAttribute('tabindex'))arrow.tabIndex=0;
       if(!arrow.hasAttribute('aria-expanded'))arrow.setAttribute('aria-expanded','false');
     }
-    sidebar();accountRows();entryRows();detailPageLayout();discussionRows();messageRows();updateAccount();widgets();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
+    sidebar();accountRows();entryRows();winnerRows();detailPageLayout();discussionRows();messageRows();updateAccount();widgets();endingBanner();featuredDetail();syncViewers();esgstSettingsLayout();
     extractorState();
     qa('.giveaway__row-outer-wrap').forEach(reconcileCard);
     syncOwnership();
@@ -1934,7 +2040,7 @@ html.sgm-mobile.sgm-esgst .sgm-extractor-loading .giveaway__row-outer-wrap .sgm-
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.18]',error);
+    console.error('[SteamGifts Mobile 1.3.19]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
