@@ -2,11 +2,11 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Current version: 1.3.26**
+**Current version: 1.3.27**
 
 - ESGST's Unhide Giveaway Button uses the same final action slot as the native Hide button, with no placeholder when neither is available.
 - The ESGST Entered Game Highlighter star and count appear before game titles.
-- When the ESGST giveaway popup and SteamGifts description/entry controls are enabled together, their action controls use the same horizontal layout with or without the popup option, with a rendered-height fallback to keep controls inside the card.
+- When the ESGST giveaway popup and SteamGifts description/entry controls are enabled together, the layout directly supports ESGST's own Description shortcut inside its Enter/Leave container, arranging the pair horizontally with or without the popup; a rendered-height fallback keeps controls inside the card.
 - Mobile tooltip bubbles are hidden by default; enable **Show tooltips** in Mobile settings to restore them. Native giveaway entry behavior and description controls are unchanged.
 
 ## Changes since 1.3.13
