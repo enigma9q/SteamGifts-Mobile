@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.25
+// @version      1.3.26
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -1092,7 +1092,6 @@ html.sgm-mobile.sgm-tooltips-off :is(.ui-tooltip,[role="tooltip"]){display:none!
 /* 1.3.22: explicitly lay out native quick-entry and ESGST button containers.
    Their original desktop display/height rules must not collapse a multi-button row. */
 html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions{position:static!important;box-sizing:border-box!important;min-height:0!important;max-height:none!important;height:auto!important;align-content:flex-start!important;overflow:visible!important}
-html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions .giveaway__quick-entry-wrap:not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){display:flex!important;flex-direction:row!important;flex:0 1 auto!important;flex-wrap:wrap!important;width:max-content!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;align-content:flex-start!important;transform:none!important;overflow:visible!important}
 html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions :is(.giveaway__quick-entry-btn,.sgm-enter-button,.esgst-gp-button,.esgst-elgb-button){transform:none!important}
 html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions :is(.esgst-gp-button,.esgst-elgb-button).esgst-button-container:not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){display:flex!important;flex-direction:column!important;flex:0 0 48px!important;height:auto!important;min-height:48px!important;max-height:none!important;align-items:stretch!important;justify-content:flex-start!important;overflow:visible!important}
 html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions :is(.esgst-gp-button,.esgst-elgb-button)>:is(button,a,[role="button"],.esgst-button){position:relative!important;inset:auto!important;float:none!important;transform:none!important;height:48px!important;min-height:48px!important;max-height:48px!important;flex:0 0 48px!important}
@@ -1102,13 +1101,15 @@ html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-acti
 html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>.sgm-unhide-wrapper:not(:has(.fa-eye,.fa-eye-slash)){display:none!important}
 html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>:is(.fa-eye.giveaway__hide,.fa-eye.featured__giveaway__hide,.sgm-unhide-wrapper){color:var(--sgm-muted)!important;text-shadow:none!important;box-shadow:none!important}
 html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>.sgm-unhide-wrapper .fa{color:inherit!important;font-size:var(--sgm-g-icon)!important;margin:0!important;line-height:1!important}
-/* 1.3.25: native quick-entry wrappers remain in the DOM but their layout boxes
-   no longer force Description and Enter into a vertical stack beside the popup. */
-html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) .giveaway__quick-entry-wrap:not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){display:contents!important}
-html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) .giveaway__quick-entry-wrap:not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]) :is(div,span):not(.giveaway__quick-entry-btn):not(.sgm-enter-button):not([role="button"]):not(.esgst-button):has(.giveaway__quick-entry-btn):not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){display:contents!important}
-html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) :is(.giveaway__quick-entry-btn,.sgm-enter-button,.esgst-gp-button,.esgst-elgb-button):not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){order:2!important}
-html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) :is(.esgst-gp-button){order:0!important}
-html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) :is(.giveaway__quick-entry-btn--description,.sgm-description-control){order:1!important}
+/* 1.3.26: native quick-entry flow must not depend on ESGST popup support,
+   on the number of enabled controls, or on native entry-state class names. */
+html.sgm-mobile .sgm-card .sgm-enter-actions .giveaway__quick-entry-wrap:not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){display:contents!important}
+html.sgm-mobile .sgm-card .sgm-enter-actions .giveaway__quick-entry-wrap:not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]) :is(div,span):not(.giveaway__quick-entry-btn):not(.sgm-enter-button):not([role="button"]):not(.esgst-button):has(.giveaway__quick-entry-btn):not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){display:contents!important}
+html.sgm-mobile .sgm-card .sgm-enter-actions:has(.giveaway__quick-entry-wrap){height:auto!important;min-height:var(--sgm-action-min-height,0px)!important;max-height:none!important;align-items:center!important;align-content:flex-start!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:6px!important}
+html.sgm-mobile .sgm-card .sgm-enter-actions:has(.giveaway__quick-entry-wrap) :is(.giveaway__quick-entry-btn,.sgm-enter-button,.esgst-gp-button,.esgst-elgb-button):not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){order:2!important}
+html.sgm-mobile .sgm-card .sgm-enter-actions:has(.giveaway__quick-entry-wrap) .esgst-gp-button{order:0!important}
+html.sgm-mobile .sgm-card .sgm-enter-actions:has(.giveaway__quick-entry-wrap) :is(.giveaway__quick-entry-btn--description,.sgm-description-control){order:1!important}
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(.giveaway__quick-entry-wrap){grid-column:1/-1!important;grid-row:4!important;width:100%!important;max-width:100%!important}
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -1749,12 +1750,11 @@ html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has
       }
     }
   }
-  // Measure only cards with the three-control combination after reconciliation.
+  // Measure cards with native quick-entry controls after reconciliation.
   // Some native/add-on wrappers retain desktop sizing despite the mobile flex
   // rules; reserve the actual rendered control height without touching state.
   function reserveCombinedActionHeight(){
-    if(!options.esgst)return;
-    const groups=qa('.sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button))');
+    const groups=qa('.sgm-card .sgm-enter-actions:has(.giveaway__quick-entry-wrap),.sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(.esgst-elgb-button)');
     const measurements=[];
     for(const group of groups){
       if(!group.getClientRects().length)continue;
@@ -2094,7 +2094,7 @@ html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.25]',error);
+    console.error('[SteamGifts Mobile 1.3.26]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
