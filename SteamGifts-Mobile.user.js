@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.19
+// @version      1.3.20
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -56,7 +56,7 @@
   if (document.getElementById('sgm-style')) return;
   try {
   const KEY = 'sgm.preferences.v1';
-  const defaults = { enabled:true, theme:'black', esgst:true, epic:true, giveawayText:16, giveawayIcon:36, giveawayDescription:15, discussionText:15, discussionIcon:22, dealsText:15, dealsIcon:22, messageText:15, messageIcon:22, inlineMedia:true, endingSoon:true };
+  const defaults = { enabled:true, theme:'black', esgst:true, epic:true, giveawayText:16, giveawayIcon:36, giveawayDescription:15, discussionText:15, discussionIcon:22, dealsText:15, dealsIcon:22, messageText:15, messageIcon:22, inlineMedia:true, endingSoon:true, tooltips:false };
   let options = {...defaults};
   try { const saved = JSON.parse(localStorage.getItem(KEY)||'{}'); for (const k of Object.keys(defaults)) if(typeof saved[k]===typeof defaults[k]) options[k]=saved[k]; if(typeof saved.giveawayDescription!=='number')options.giveawayDescription=options.discussionText; } catch {}
   const root = document.documentElement;
@@ -1086,6 +1086,8 @@ html.sgm-mobile .sgm-winner-table .sgm-winner-delete:not(.is-hidden):not(.esgst-
 html.sgm-mobile.sgm-black .sgm-winner-table .sgm-winner-delete:not(.is-hidden):not(.esgst-hidden):not(.hide):not([hidden]){color:#ef9094!important}
 html.sgm-mobile .sgm-winner-table .sgm-winner-row .fa:not(.fa-spin){font-size:clamp(16px,var(--sgm-d-icon),24px)!important}
 
+/* 1.3.20: optional mobile tooltip suppression, without changing entry controls. */
+html.sgm-mobile.sgm-tooltips-off :is(.ui-tooltip,[role="tooltip"]){display:none!important;visibility:hidden!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -1281,6 +1283,7 @@ html.sgm-mobile .sgm-winner-table .sgm-winner-row .fa:not(.fa-spin){font-size:cl
     epicLink.href='https://github.com/enigma9q/SteamGifts---Epic-and-GoG-ownership';epicLink.target='_blank';epicLink.rel='noopener noreferrer';epicRow.append(epicLink);
     setting('endingSoon','Show ending-soon giveaway','Display the highlighted giveaway at the top of the homepage.');
     setting('inlineMedia','Expandable inline images','Tap post images to open the mobile viewer.');
+    setting('tooltips','Show tooltips','Show SteamGifts/ESGST tooltip bubbles in mobile view. Does not hide descriptions, dialogs or button labels.');
     function preview(kind,title){
       const section=el('h3','sgm-preview-heading',title),card=el('div','sgm-setting-preview sgm-preview-'+kind);
       if(kind==='giveaway'){
@@ -1903,7 +1906,7 @@ html.sgm-mobile .sgm-winner-table .sgm-winner-row .fa:not(.fa-spin){font-size:cl
   let tooltipPoint=null,tooltipFrame=0;
   function placeNativeTooltips(){
     tooltipFrame=0;
-    if(!mobile.matches||!tooltipPoint)return;
+    if(!mobile.matches||!options.tooltips||!tooltipPoint)return;
     const w=window.innerWidth,h=window.innerHeight,gap=8;
     for(const tip of qa('.ui-tooltip[role="tooltip"]')){
       if(isAd(tip)||!tip.getClientRects().length)continue;
@@ -1917,9 +1920,9 @@ html.sgm-mobile .sgm-winner-table .sgm-winner-row .fa:not(.fa-spin){font-size:cl
       tip.style.setProperty('--sgm-tip-top',Math.round(top)+'px');
     }
   }
-  function scheduleTooltip(){if(mobile.matches&&!tooltipFrame)tooltipFrame=requestAnimationFrame(placeNativeTooltips);}
+  function scheduleTooltip(){if(mobile.matches&&options.tooltips&&!tooltipFrame)tooltipFrame=requestAnimationFrame(placeNativeTooltips);}
   function rememberTooltipPoint(event){
-    if(!mobile.matches||!event.target.closest?.('[data-ui-tooltip],[title],[aria-describedby]'))return;
+    if(!mobile.matches||!options.tooltips||!event.target.closest?.('[data-ui-tooltip],[title],[aria-describedby]'))return;
     if(event.type==='focusin'){
       const rect=event.target.getBoundingClientRect();tooltipPoint={x:rect.left+rect.width/2,y:rect.top};
     }else tooltipPoint={x:event.clientX,y:event.clientY};
@@ -1929,6 +1932,7 @@ html.sgm-mobile .sgm-winner-table .sgm-winner-row .fa:not(.fa-spin){font-size:cl
   document.addEventListener('pointerdown',rememberTooltipPoint,{capture:true,passive:true});
   document.addEventListener('focusin',rememberTooltipPoint,true);
   const tooltipObserver=new MutationObserver(records=>{
+    if(!mobile.matches||!options.tooltips)return;
     if(records.some(r=>r.target.closest?.('.ui-tooltip[role="tooltip"]')||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.ui-tooltip[role="tooltip"]')||n.querySelector?.('.ui-tooltip[role="tooltip"]')))))scheduleTooltip();
   });
   tooltipObserver.observe(document.body,{subtree:true,childList:true});
@@ -1996,7 +2000,7 @@ html.sgm-mobile .sgm-winner-table .sgm-winner-row .fa:not(.fa-spin){font-size:cl
     modeBtn.title=options.enabled?'Switch to desktop view':'Switch to mobile view';
     modeBtn.setAttribute('aria-label',modeBtn.title);
     modeBtn.setAttribute('aria-pressed',String(options.enabled));
-    root.classList.toggle('sgm-won-page',/^\/giveaways\/won\/?$/.test(location.pathname));root.classList.toggle('sgm-messages',/^\/messages(?:\/|$)/.test(location.pathname));root.classList.toggle('sgm-ending-off',!options.endingSoon);root.classList.toggle('sgm-mobile',mobile.matches);root.classList.toggle('sgm-black',options.theme==='black');root.classList.toggle('sgm-esgst',options.esgst);root.classList.toggle('sgm-epic-support',options.epic);root.classList.toggle('sgm-deals',location.pathname.startsWith('/discussions/deals')||!!qs('.page__heading__breadcrumbs a[href="/discussions/deals"]'));
+    root.classList.toggle('sgm-won-page',/^\/giveaways\/won\/?$/.test(location.pathname));root.classList.toggle('sgm-messages',/^\/messages(?:\/|$)/.test(location.pathname));root.classList.toggle('sgm-ending-off',!options.endingSoon);root.classList.toggle('sgm-mobile',mobile.matches);root.classList.toggle('sgm-tooltips-off',!options.tooltips);root.classList.toggle('sgm-black',options.theme==='black');root.classList.toggle('sgm-esgst',options.esgst);root.classList.toggle('sgm-epic-support',options.epic);root.classList.toggle('sgm-deals',location.pathname.startsWith('/discussions/deals')||!!qs('.page__heading__breadcrumbs a[href="/discussions/deals"]'));
     for(const [name,v,min,max] of [['g-text',options.giveawayText,12,24],['g-icon',options.giveawayIcon,24,48],['g-desc',options.giveawayDescription,12,24],['d-text',options.discussionText,12,24],['d-icon',options.discussionIcon,14,34],['deal-text',options.dealsText,12,24],['deal-icon',options.dealsIcon,14,34],['m-text',options.messageText,12,24],['m-icon',options.messageIcon,14,34]])root.style.setProperty('--sgm-'+name,Math.max(min,Math.min(max,v))+'px');
     themeBtn.textContent=options.theme==='black'?'☀':'☾';themeBtn.title=options.theme==='black'?'Switch to light theme':'Switch to black theme';
     if(mobile.matches){
@@ -2040,7 +2044,7 @@ html.sgm-mobile .sgm-winner-table .sgm-winner-row .fa:not(.fa-spin){font-size:cl
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.19]',error);
+    console.error('[SteamGifts Mobile 1.3.20]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
