@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.20
+// @version      1.3.21
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -1088,6 +1088,13 @@ html.sgm-mobile .sgm-winner-table .sgm-winner-row .fa:not(.fa-spin){font-size:cl
 
 /* 1.3.20: optional mobile tooltip suppression, without changing entry controls. */
 html.sgm-mobile.sgm-tooltips-off :is(.ui-tooltip,[role="tooltip"]){display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* 1.3.21: keep the full ESGST popup + SG description + entry combination in flow.
+   Preserve native visibility/disabled state; only size and position controls. */
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions{position:static!important;box-sizing:border-box!important;min-height:0!important;max-height:none!important;height:auto!important;align-content:flex-start!important;overflow:visible!important}
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions .giveaway__quick-entry-wrap{flex:0 1 auto!important;flex-wrap:wrap!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;align-content:flex-start!important;transform:none!important}
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions :is(.giveaway__quick-entry-btn,.sgm-enter-button,.esgst-gp-button,.esgst-elgb-button){transform:none!important}
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions :is(.esgst-gp-button,.esgst-elgb-button)>:is(button,a,[role="button"],.esgst-button){position:relative!important;inset:auto!important;float:none!important;transform:none!important}
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)){grid-column:1/-1!important;grid-row:4!important;width:100%!important;max-width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important}
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -2044,7 +2051,7 @@ html.sgm-mobile.sgm-tooltips-off :is(.ui-tooltip,[role="tooltip"]){display:none!
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.20]',error);
+    console.error('[SteamGifts Mobile 1.3.21]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
