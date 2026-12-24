@@ -2,9 +2,13 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Test version: 1.3.17** — experimental build; the latest stable version on `main` remains 1.3.13.
+**Test version: 1.3.18** — experimental build; the latest stable version on `main` remains 1.3.13.
 
 ## Test changes
+
+- Mirror the native Messages, Giveaways Created and Giveaways Won notification counters and preserve their original click actions. Move the mobile/desktop switch and layout settings into the navigation drawer header.
+- Responsive, theme-aware styling for the original won-giveaway and ended-giveaway notification popups (requires live verification).
+- Detect extraction activity from the visible Cancel button or loading progress and hide provisional entry controls, including legacy/icon-only buttons, without hiding external giveaway links.
 
 - Hide entry/leave actions while ESGST's extractor is in its Cancel/loading state, then allow native controls after final processing; external giveaway links remain available.
 - Theme ESGST's neutral toolbar controls in light and black modes, preserving native action colors, and give the floating scroll-to-top button a contrasting gray style.
@@ -16,7 +20,7 @@ A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) e
 - Full-width discussion headings, a compact themed user profile and extractor toolbar / artwork / avatar alignment.
 - Responsive ESGST popup actions, settings popouts, extracted giveaway cards and entry statistics.
 - Best-effort restoration of the previous native browser zoom on Back/Forward without permanently limiting pinch-to-zoom.
-- Version 1.3.15 was tested on mobile by the project owner. Version 1.3.17 addresses mobile feedback and needs live browser/add-on verification.
+- Version 1.3.15 was tested on mobile by the project owner. Version 1.3.18 addresses mobile feedback and needs live browser/add-on verification.
 
 ## Features
 
