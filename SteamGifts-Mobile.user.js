@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.24
+// @version      1.3.25
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -1102,6 +1102,13 @@ html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-acti
 html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>.sgm-unhide-wrapper:not(:has(.fa-eye,.fa-eye-slash)){display:none!important}
 html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>:is(.fa-eye.giveaway__hide,.fa-eye.featured__giveaway__hide,.sgm-unhide-wrapper){color:var(--sgm-muted)!important;text-shadow:none!important;box-shadow:none!important}
 html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>.sgm-unhide-wrapper .fa{color:inherit!important;font-size:var(--sgm-g-icon)!important;margin:0!important;line-height:1!important}
+/* 1.3.25: native quick-entry wrappers remain in the DOM but their layout boxes
+   no longer force Description and Enter into a vertical stack beside the popup. */
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) .giveaway__quick-entry-wrap:not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){display:contents!important}
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) .giveaway__quick-entry-wrap:not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]) :is(div,span):not(.giveaway__quick-entry-btn):not(.sgm-enter-button):not([role="button"]):not(.esgst-button):has(.giveaway__quick-entry-btn):not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){display:contents!important}
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) :is(.giveaway__quick-entry-btn,.sgm-enter-button,.esgst-gp-button,.esgst-elgb-button):not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){order:2!important}
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) :is(.esgst-gp-button){order:0!important}
+html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)) :is(.giveaway__quick-entry-btn--description,.sgm-description-control){order:1!important}
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -2087,7 +2094,7 @@ html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-acti
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.24]',error);
+    console.error('[SteamGifts Mobile 1.3.25]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
