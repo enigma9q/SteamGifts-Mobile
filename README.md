@@ -2,9 +2,13 @@
 
 A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) easier to use on mobile devices while preserving the original site's functionality.
 
-**Test version: 1.3.18** — experimental build; the latest stable version on `main` remains 1.3.13.
+**Test version: 1.3.19** — experimental build; the latest stable version on `main` remains 1.3.13.
 
 ## Test changes
+
+- Theme inbox context, unread envelope, nested replies, and Mark as Read; make message actions easier to tap.
+- Increase formatting toolbar contrast and touch targets while retaining native ESGST actions and settings.
+- Responsive Winners/send-key table with full-width key, larger existing key actions and clearly labeled sent/received status. No key is read or submitted by the layout change.
 
 - Mirror the native Messages, Giveaways Created and Giveaways Won notification counters and preserve their original click actions. Move the mobile/desktop switch and layout settings into the navigation drawer header.
 - Responsive, theme-aware styling for the original won-giveaway and ended-giveaway notification popups (requires live verification).
@@ -20,7 +24,7 @@ A customizable userscript that makes [SteamGifts](https://www.steamgifts.com/) e
 - Full-width discussion headings, a compact themed user profile and extractor toolbar / artwork / avatar alignment.
 - Responsive ESGST popup actions, settings popouts, extracted giveaway cards and entry statistics.
 - Best-effort restoration of the previous native browser zoom on Back/Forward without permanently limiting pinch-to-zoom.
-- Version 1.3.15 was tested on mobile by the project owner. Version 1.3.18 addresses mobile feedback and needs live browser/add-on verification.
+- Version 1.3.15 was tested on mobile by the project owner. Version 1.3.19 addresses mobile feedback and needs live browser/add-on verification. The ended-giveaway notification appearance was confirmed by the project owner.
 
 ## Features
 
