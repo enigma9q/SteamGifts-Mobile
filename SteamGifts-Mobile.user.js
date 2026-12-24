@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.22
+// @version      1.3.23
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -1096,6 +1096,11 @@ html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions :is(.giveaway__quick-entr
 html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions :is(.esgst-gp-button,.esgst-elgb-button).esgst-button-container:not([hidden]):not(.hide):not(.is-hidden):not(.esgst-hidden):not([style*="display:none"]):not([style*="display: none"]){display:flex!important;flex-direction:column!important;flex:0 0 48px!important;height:auto!important;min-height:48px!important;max-height:none!important;align-items:stretch!important;justify-content:flex-start!important;overflow:visible!important}
 html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions :is(.esgst-gp-button,.esgst-elgb-button)>:is(button,a,[role="button"],.esgst-button){position:relative!important;inset:auto!important;float:none!important;transform:none!important;height:48px!important;min-height:48px!important;max-height:48px!important;flex:0 0 48px!important}
 html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has(:is(.giveaway__quick-entry-btn--description,.sgm-description-control)):has(:is(.esgst-elgb-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave,.sgm-enter-button)){grid-column:1/-1!important;grid-row:4!important;width:100%!important;max-width:100%!important;min-height:var(--sgm-action-min-height,0px)!important;justify-content:flex-end!important;flex-wrap:wrap!important}
+/* 1.3.23: original SG Hide and ESGST Unhide occupy the same final action slot. */
+html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>:is(.giveaway__hide,.featured__giveaway__hide,.fa-eye-slash,.sgm-unhide-wrapper,:has(.giveaway__hide,.featured__giveaway__hide,.fa-eye-slash)){order:10!important}
+html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>.sgm-unhide-wrapper:not(:has(.fa-eye,.fa-eye-slash)){display:none!important}
+html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>:is(.fa-eye.giveaway__hide,.fa-eye.featured__giveaway__hide,.sgm-unhide-wrapper){color:var(--sgm-muted)!important;text-shadow:none!important;box-shadow:none!important}
+html.sgm-mobile :is(.sgm-card .sgm-actions,.sgm-giveaway-detail .sgm-detail-actions)>.sgm-unhide-wrapper .fa{color:inherit!important;font-size:var(--sgm-g-icon)!important;margin:0!important;line-height:1!important}
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -1114,7 +1119,7 @@ html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has
     }
     groupLabelEdits.clear();
   }
-  function restore(){qa('.sgm-extractor-loading').forEach(n=>n.classList.remove('sgm-extractor-loading'));restoreOwnership();restoreGroupLabels();for(const [node,marker] of [...moved].reverse()){if(marker.parentNode)marker.replaceWith(node);}moved.clear();qa('.sgm-generated').forEach(e=>e.remove());qa(' .sgm-card,.sgm-extracted-ended,.sgm-enter-button,.sgm-enter-active,.sgm-creator-avatar,.sgm-art,.sgm-points,.sgm-copies,.sgm-date,.sgm-creator,.sgm-restriction,.sgm-description-control').forEach(e=>e.classList.remove('sgm-extracted-ended','sgm-card','sgm-enter-button','sgm-enter-active','sgm-creator-avatar','sgm-art','sgm-points','sgm-copies','sgm-date','sgm-creator','sgm-restriction','sgm-description-control'));}
+  function restore(){qa('.sgm-unhide-wrapper').forEach(n=>n.classList.remove('sgm-unhide-wrapper'));qa('.sgm-extractor-loading').forEach(n=>n.classList.remove('sgm-extractor-loading'));restoreOwnership();restoreGroupLabels();for(const [node,marker] of [...moved].reverse()){if(marker.parentNode)marker.replaceWith(node);}moved.clear();qa('.sgm-generated').forEach(e=>e.remove());qa(' .sgm-card,.sgm-extracted-ended,.sgm-enter-button,.sgm-enter-active,.sgm-creator-avatar,.sgm-art,.sgm-points,.sgm-copies,.sgm-date,.sgm-creator,.sgm-restriction,.sgm-description-control').forEach(e=>e.classList.remove('sgm-extracted-ended','sgm-card','sgm-enter-button','sgm-enter-active','sgm-creator-avatar','sgm-art','sgm-points','sgm-copies','sgm-date','sgm-creator','sgm-restriction','sgm-description-control'));}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(options));}catch{}apply();}
   const bar=el('div','sgm-ui');bar.id='sgm-bar';
   const hamburger=button('Open navigation','☰'), brand=el('a','sgm-brand','SteamGifts');brand.href='/';
@@ -1605,7 +1610,13 @@ html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has
   }
   const makeGroup=(cls,parent,before=null)=>{const n=el('div',cls+' sgm-generated');parent.insertBefore(n,before);return n;};
   const classText=e=>typeof e.className==='string'?e.className:'';
-  const actionLike=e=>e.matches('.giveaway__icon')||!!e.querySelector('.fa-steam,.fa-camera,.fa-search,.fa-eye-slash')||e.matches('.fa-steam,.fa-camera,.fa-search,.fa-eye-slash');
+  // ESGST UGB inserts a bare eye icon in lists and an anchor wrapping it in giveaway details.
+  const unhideAction=e=>e.matches('.fa-eye.giveaway__hide,.fa-eye.featured__giveaway__hide')||!!e.querySelector('.fa-eye.giveaway__hide,.fa-eye.featured__giveaway__hide');
+  const actionLike=e=>e.matches('.giveaway__icon')||!!e.querySelector('.fa-steam,.fa-camera,.fa-search,.fa-eye-slash')||e.matches('.fa-steam,.fa-camera,.fa-search,.fa-eye-slash')||(options.esgst&&unhideAction(e));
+  function moveHeadingAction(node,group){
+    if(unhideAction(node)&&!node.matches('.fa-eye'))node.classList.add('sgm-unhide-wrapper');
+    move(node,group);
+  }
   const esm=e=>/esgst/i.test(classText(e));
   const buttonType=e=>{let t=(e.textContent||'').trim();return /^(?:[+−–-]\s*)?(Enter|Leave)(?:\s+Giveaway)?$/i.test(t);};
   function extractedHasEnded(columns, now=Date.now()){
@@ -1642,7 +1653,7 @@ html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has
     const tags=qs('.sgm-tags',summary)||makeGroup('sgm-tags',summary,rating.nextSibling);
     const candidates=qa(':scope > *',heading).filter(e=>e!==actions&&!isAd(e));
     for(const n of candidates){
-      if(actionLike(n)&&(!esm(n)||options.esgst)){move(n,actions);continue;}
+      if(actionLike(n)&&(!esm(n)||options.esgst)){moveHeadingAction(n,actions);continue;}
       if(!options.esgst||!esm(n)||n.matches('.esgst-egh-button'))continue;
       if(/esgst-(gc|gr|gcr|rating|review)/i.test(classText(n))||n.querySelector('.fa-thumbs-up,.fa-thumbs-down')||/%\s*\(?[\d,]*/.test(n.textContent)){move(n,rating);}
       else if(/esgst-(gt|gg|tag|category|genre|gc)/i.test(classText(n))||n.querySelector('.fa-tags,.fa-tag,.fa-user,.fa-trophy'))move(n,tags);
@@ -1785,7 +1796,7 @@ html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has
       if(isAd(heading))continue;
       const group=qs(':scope > .sgm-detail-actions',heading)||makeGroup('sgm-detail-actions',heading);
       for(const node of qa(':scope > *',heading)){
-        if(node!==group&&actionLike(node)&&(!esm(node)||options.esgst))move(node,group);
+        if(node!==group&&actionLike(node)&&(!esm(node)||options.esgst))moveHeadingAction(node,group);
         else if(node!==group&&!isAd(node))node.classList.toggle('sgm-detail-points',/^\(\s*[\d,.]+\s*P\s*\)$/i.test(node.textContent.trim()));
       }
       // Move the existing cover link out of its desktop-only wrapper. The
@@ -2075,7 +2086,7 @@ html.sgm-mobile.sgm-esgst .sgm-card .sgm-enter-actions:has(.esgst-gp-button):has
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.22]',error);
+    console.error('[SteamGifts Mobile 1.3.23]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
