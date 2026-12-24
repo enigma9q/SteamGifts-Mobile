@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SteamGifts Mobile Layout
 // @namespace    sg-mobile-layout
-// @version      1.3.16
+// @version      1.3.17
 // @author       Theodoros OhYeah (enigma9q) & ChatGPT
 // @description  Mobile layout, black theme, responsive media and optional ESGST/EPIC-GOG integration.
 // @match        https://www.steamgifts.com/*
@@ -956,6 +956,36 @@ html.sgm-mobile.sgm-epic-support #sgm-ownership-menu:not([hidden]){display:flex!
 html.sgm-mobile.sgm-epic-support #sgm-ownership-menu .sgm-ownership-chevron{margin-left:auto;color:var(--sgm-muted)}
 html.sgm-mobile.sgm-epic-support:has(#sgm-ownership-menu:not([hidden])) #steamgifts-ownership-launcher{display:none!important}
 html.sgm-mobile.sgm-epic-support #steamgifts-ownership-panel{max-width:calc(100vw - 16px);max-height:calc(100dvh - 75px);overflow:auto;box-sizing:border-box}
+
+/* 1.3.17: style the actual ESGST neutral toolbar controls, without changing
+   their icon sizes, native action colors, visibility or event handlers. */
+html.sgm-mobile.sgm-esgst{--sgm-esgst-control:#e7edf5;--sgm-esgst-control-border:#bdc9d9;--sgm-esgst-control-ink:#315b91;--sgm-esgst-control-selected:#d4e4f6;--sgm-esgst-control-selected-border:#83a4cb;--sgm-esgst-up:#e0e5ec;--sgm-esgst-up-border:#aab8ca;--sgm-esgst-up-ink:#315b91}
+html.sgm-mobile.sgm-black.sgm-esgst{--sgm-esgst-control:#242932;--sgm-esgst-control-border:#4b5565;--sgm-esgst-control-ink:#96c4ed;--sgm-esgst-control-selected:#35465c;--sgm-esgst-control-selected-border:#86add2;--sgm-esgst-up:#454a53;--sgm-esgst-up-border:#788391;--sgm-esgst-up-ink:#e0ecf9}
+html.sgm-mobile.sgm-esgst .esgst-page-heading > .esgst-button-container,html.sgm-mobile.sgm-esgst .page__heading .esgst-page-heading-buttons{background:none!important;border:0!important;box-shadow:none!important}
+html.sgm-mobile.sgm-esgst :is(.page__heading,.esgst-page-heading,.esgst-page-heading-buttons) :is(.esgst-heading-button,.page__heading__button,.esgst-button.form__saving-button),
+html.sgm-mobile.sgm-esgst :is(.esgst-button.form__saving-button,.esgst-button.page__heading__button){
+  background:var(--sgm-esgst-control)!important;background-image:none!important;
+  border:1px solid var(--sgm-esgst-control-border)!important;border-radius:7px!important;
+  color:var(--sgm-esgst-control-ink)!important;text-shadow:none!important;box-shadow:none!important;
+}
+html.sgm-mobile.sgm-esgst :is(.page__heading,.esgst-page-heading,.esgst-page-heading-buttons) :is(.esgst-heading-button,.page__heading__button,.esgst-button.form__saving-button):is(.is-selected,.esgst-selected,.esgst-busy,[aria-pressed="true"],:active),
+html.sgm-mobile.sgm-esgst :is(.esgst-button.form__saving-button,.esgst-button.page__heading__button):is(.is-selected,.esgst-selected,.esgst-busy,[aria-pressed="true"],:active){
+  background:var(--sgm-esgst-control-selected)!important;border-color:var(--sgm-esgst-control-selected-border)!important;
+}
+html.sgm-mobile.sgm-esgst :is(.esgst-heading-button,.esgst-button,.page__heading__button,.esgst-sttb-button-fixed):focus-visible{outline:2px solid var(--sgm-esgst-control-ink)!important;outline-offset:2px}
+html.sgm-mobile.sgm-esgst .esgst-sttb-button-fixed{
+  background:var(--sgm-esgst-up)!important;background-image:none!important;color:var(--sgm-esgst-up-ink)!important;
+  border:1px solid var(--sgm-esgst-up-border)!important;border-radius:7px!important;text-shadow:none!important;box-shadow:0 2px 6px #0003!important;
+}
+/* ESGST renders Cancel with sidebar__error, and only rebuilds it as
+   Re-Extract after endless_load finishes. CSS reacts immediately, even
+   for rows appended between mutation observer scans. Limit to extractor
+   popup or standalone feature context, and never hide the GP external link. */
+html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page__heading[data-esgst="ge"] > .esgst-button.sidebar__error:not(.is-hidden):not(.esgst-hidden):not([hidden]),.page__heading[data-esgst="ge"] > .esgst-button-container:not(.is-hidden):not(.esgst-hidden):not([hidden]) .esgst-button.sidebar__error:not(.is-hidden):not(.esgst-hidden):not([hidden])) .giveaway__row-outer-wrap :is(.esgst-elgb-button,.sgm-enter-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave):not(.esgst-gp-button):not(:has(.esgst-gp-button)),
+html.sgm-mobile.sgm-esgst :is(.esgst-popup,[data-esgst-popup="true"]):has(.page__heading[data-esgst="ge"] > .esgst-button.sidebar__error:not(.is-hidden):not(.esgst-hidden):not([hidden]),.page__heading[data-esgst="ge"] > .esgst-button-container:not(.is-hidden):not(.esgst-hidden):not([hidden]) .esgst-button.sidebar__error:not(.is-hidden):not(.esgst-hidden):not([hidden])) .giveaway__row-outer-wrap .sgm-enter-actions :is(.esgst-elgb-button,.sgm-enter-button,.giveaway__quick-entry-btn--enter,.giveaway__quick-entry-btn--leave):not(.esgst-gp-button):not(:has(.esgst-gp-button)){
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+
 @media(prefers-reduced-motion:reduce){.sgm-mobile body>header{transition:none!important}}
 `;
   const style=el('style');style.id='sgm-style';style.textContent=css;document.head.append(style);
@@ -1811,7 +1841,7 @@ html.sgm-mobile.sgm-epic-support #steamgifts-ownership-panel{max-width:calc(100v
   earlyStyle?.remove();
   } catch(error) {
     earlyStyle?.remove();
-    console.error('[SteamGifts Mobile 1.3.16]',error);
+    console.error('[SteamGifts Mobile 1.3.17]',error);
     const notice=document.createElement('button');
     notice.type='button';notice.textContent='Mobile layout error — tap for details';
     notice.style.cssText='position:fixed;top:0;right:0;z-index:2147483647;max-width:95vw;background:#811b1b;color:white;padding:10px;border:1px solid white;font:14px system-ui;';
